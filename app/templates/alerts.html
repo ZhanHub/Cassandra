@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from 'partials/pagination.html' import pager %}
+
+{% block title %}Тревоги – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Тревоги</h2>
+<p class="text-secondary mb-4">
+    Тревоги от правил, корреляции и ML-моделей.
+</p>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+        <span>Список тревог</span>
+        <span class="text-secondary small">Стр. {{ page }} из {{ pages }}</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark-soc table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Правило / ML</th>
+                    <th>Описание</th>
+                    <th>Важность</th>
+                    <th>Статус</th>
+                    <th>События</th>
+                    <th>Создано</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if alerts %}
+                    {% for a in alerts %}
+                        <tr>
+                            <td>{{ a.id }}</td>
+                            <td>
+                                <span class="fw-semibold">{{ a.rule_name or 'ML' }}</span><br>
+                                <span class="text-secondary small">{{ a.ml_label }}</span>
+                            </td>
+                            <td class="small">{{ a.description }}</td>
+                            <td>
+                                {% if a.severity >= 7 %}
+                                    <span class="badge badge-sev-high">Крит. ({{ a.severity }})</span>
+                                {% elif a.severity >= 4 %}
+                                    <span class="badge badge-sev-med">Средн. ({{ a.severity }})</span>
+                                {% else %}
+                                    <span class="badge badge-sev-low">Низк. ({{ a.severity }})</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if a.status == 'open' %}
+                                    <span class="status-pill-open"><i class="fa fa-exclamation-circle me-1"></i> Открыта</span>
+                                {% else %}
+                                    <span class="status-pill-closed"><i class="fa fa-check-circle me-1"></i> Закрыта</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.events_ids|length if a.events_ids else 0 }}</td>
+                            <td>{{ a.created_at }}</td>
+                            <td class="text-end">
+                                <a href="/alerts/{{ a.id }}" class="btn btn-sm btn-outline-light me-2">Подробнее</a>
+                                <form method="post" action="/alerts/{{ a.id }}/toggle" class="d-inline">
+                                    <button type="submit" class="btn btn-sm {% if a.status == 'open' %}btn-outline-success{% else %}btn-outline-warning{% endif %}">
+                                        {% if a.status == 'open' %}Закрыть{% else %}Открыть{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-4">Тревог пока нет.</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-center">
+        {{ pager(page, pages, '/alerts') }}
+    </div>
+</div>
+{% endblock %}

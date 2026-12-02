@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Тревога #{{ alert.id }} – Phantom{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+    <a href="/alerts" class="btn btn-sm btn-outline-light me-3">
+        <i class="fa fa-arrow-left me-1"></i> К тревогам
+    </a>
+    <div>
+        <h2 class="mb-1">Тревога #{{ alert.id }}</h2>
+        <div class="text-secondary small">
+            {{ alert.created_at }} • {{ alert.rule_name or alert.ml_label }}
+        </div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+        {% if alert.status == 'open' %}
+            <span class="status-pill-open">
+                <i class="fa fa-exclamation-circle me-1"></i> Открыта
+            </span>
+        {% else %}
+            <span class="status-pill-closed">
+                <i class="fa fa-check-circle me-1"></i> Закрыта
+            </span>
+        {% endif %}
+        <form method="post" action="/alerts/{{ alert.id }}/toggle">
+            <button type="submit" class="btn btn-sm {% if alert.status == 'open' %}btn-outline-success{% else %}btn-outline-warning{% endif %}">
+                {% if alert.status == 'open' %}Закрыть{% else %}Открыть{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-5">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">Сводка по тревоге</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">ID</dt>
+                    <dd class="col-sm-8">{{ alert.id }}</dd>
+
+                    <dt class="col-sm-4">Создано</dt>
+                    <dd class="col-sm-8">{{ alert.created_at }}</dd>
+
+                    <dt class="col-sm-4">Правило</dt>
+                    <dd class="col-sm-8">{{ alert.rule_name or '—' }}</dd>
+
+                    <dt class="col-sm-4">Метка ML</dt>
+                    <dd class="col-sm-8">{{ alert.ml_label or '—' }}</dd>
+
+                    <dt class="col-sm-4">Важность</dt>
+                    <dd class="col-sm-8">
+                        {% if alert.severity >= 7 %}
+                            <span class="badge badge-sev-high">Крит. ({{ alert.severity }})</span>
+                        {% elif alert.severity >= 4 %}
+                            <span class="badge badge-sev-med">Средн. ({{ alert.severity }})</span>
+                        {% else %}
+                            <span class="badge badge-sev-low">Низк. ({{ alert.severity }})</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Статус</dt>
+                    <dd class="col-sm-8">
+                        {% if alert.status == 'open' %}
+                            <span class="status-pill-open">Открыта</span>
+                        {% else %}
+                            <span class="status-pill-closed">Закрыта</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Событий</dt>
+                    <dd class="col-sm-8">{{ alert.events_ids|length if alert.events_ids else 0 }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-soc">
+            <div class="card-header card-soc-header">
+                <h6 class="mb-0">Описание</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ alert.description or '—' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div class="card card-soc">
+            <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Связанные события</h5>
+                <span class="text-secondary small">
+                    событий: {{ events|length }}
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-soc table-hover mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Время</th>
+                            <th>Хост</th>
+                            <th>Src IP</th>
+                            <th>Dst IP</th>
+                            <th>Тип</th>
+                            <th>Важн.</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% if events %}
+                            {% for e in events %}
+                                <tr>
+                                    <td>{{ e.id }}</td>
+                                    <td>{{ e.timestamp }}</td>
+                                    <td>{{ e.host }}</td>
+                                    <td>{{ e.src_ip }}</td>
+                                    <td>{{ e.dst_ip }}</td>
+                                    <td>{{ e.event_type }}</td>
+                                    <td>
+                                        {% if e.severity >= 7 %}
+                                            <span class="badge badge-sev-high">{{ e.severity }}</span>
+                                        {% elif e.severity >= 4 %}
+                                            <span class="badge badge-sev-med">{{ e.severity }}</span>
+                                        {% else %}
+                                            <span class="badge badge-sev-low">{{ e.severity }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-light">Открыть</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-secondary py-4">Связанных событий нет.</td>
+                            </tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16
+    container_name: phantom-postgres
+    environment:
+      POSTGRES_USER: phantom
+      POSTGRES_PASSWORD: phantom
+      POSTGRES_DB: phantom
+    ports:
+      - "5433:5432"
+    volumes:
+      - phantom_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phantom"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: phantom-app
+    environment:
+      DATABASE_URL: postgresql+psycopg://phantom:phantom@db:5432/phantom
+      PHANTOM_ADMIN_USER: ${PHANTOM_ADMIN_USER:-admin}
+      PHANTOM_ADMIN_PASSWORD: ${PHANTOM_ADMIN_PASSWORD:-phantom}
+      PHANTOM_SECRET: ${PHANTOM_SECRET:-please-change-this-secret}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  phantom_pgdata:

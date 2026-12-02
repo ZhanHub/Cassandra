@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Почта – {{ folder_title }} – Phantom{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <h2 class="mb-1">Почтовый шлюз</h2>
+        <p class="text-secondary mb-0">
+            Каждое письмо, пришедшее по SMTP, проверяется до доставки. Опасные письма задерживаются в карантине.
+        </p>
+    </div>
+    <div class="small text-end">
+        {% if gateway.running %}
+            <span class="text-success"><i class="fa fa-circle me-1"></i>шлюз работает</span>
+            <div class="text-secondary" style="font-family: var(--mono)">SMTP {{ gateway.host }}:{{ gateway.port }}{% if gateway.relay %} → {{ gateway.relay }}{% endif %}</div>
+        {% elif not gateway.enabled %}
+            <span class="text-secondary"><i class="fa fa-circle me-1"></i>шлюз выключен (PHANTOM_SMTP_ENABLED=0)</span>
+        {% else %}
+            <span class="text-danger"><i class="fa fa-circle me-1"></i>шлюз не запущен</span>
+            {% if gateway.error %}<div class="text-secondary">{{ gateway.error }}</div>{% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% if flash %}
+    <div class="alert {% if flash.ok %}alert-success{% else %}alert-danger{% endif %} small">{{ flash.text }}</div>
+{% endif %}
+
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fa fa-plug me-1"></i> Защита почтового ящика (Gmail, Mail.ru, Яндекс…)</h5>
+        {% if accounts %}
+            <form method="post" action="/mail/accounts/check">
+                <button class="btn btn-sm btn-outline-light"><i class="fa fa-rotate me-1"></i>Проверить сейчас</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if accounts %}
+            <div class="table-responsive mb-3">
+                <table class="table table-dark-soc mb-0 align-middle">
+                    <thead><tr><th>Ящик</th><th>Сервис</th><th>Последняя проверка</th><th>Проверено писем</th><th>Состояние</th><th></th></tr></thead>
+                    <tbody>
+                    {% for a in accounts %}
+                        <tr>
+                            <td class="small">{{ a.email }}</td>
+                            <td class="small">{{ a.provider }}</td>
+                            <td class="small">{{ a.last_check_local }}</td>
+                            <td class="small">{{ a.scanned or 0 }}</td>
+                            <td class="small">
+                                {% if a.last_error %}<span class="text-danger">{{ a.last_error }}</span>
+                                {% else %}<span class="text-success"><i class="fa fa-circle me-1"></i>подключён</span>{% endif %}
+                            </td>
+                            <td class="small">
+                                <form method="post" action="/mail/accounts/{{ a.id }}/delete"
+                                      onsubmit="return confirm('Отключить этот ящик? Пароль приложения будет удалён из Phantom.');">
+                                    <button class="btn btn-sm btn-outline-light">Отключить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        <details {% if not accounts or (flash and not flash.ok) %}open{% endif %}>
+            <summary class="mb-2">Подключить ящик</summary>
+            <form method="post" action="/mail/accounts" class="row g-2 align-items-end" autocomplete="off">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small">Адрес</label>
+                    <input type="email" name="email" class="form-control" placeholder="name@gmail.com" value="{{ form_email }}" required>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label small">Пароль приложения</label>
+                    <input type="password" name="password" class="form-control" placeholder="16 символов" autocomplete="new-password" required>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small">Проверить последние</label>
+                    <select name="backfill" class="form-select form-control">
+                        <option value="0" selected>только новые</option>
+                        <option value="3">3 письма</option>
+                        <option value="5">5 писем</option>
+                        <option value="10">10 писем</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fa fa-link me-1"></i>Подключить</button>
+                </div>
+            </form>
+            <div class="text-secondary small mt-2">
+                Только чтение: Phantom не удаляет, не перемещает и не помечает письма прочитанными. Нужен <b>пароль приложения</b>,
+                а не обычный пароль (Gmail: аккаунт Google → Безопасность → Пароли приложений). Пароль хранится только на этом компьютере.
+                Для такого ящика «Карантин» означает пометку и тревогу в Phantom — письмо в самом ящике остаётся.
+            </div>
+        </details>
+    </div>
+</div>
+
+<div class="d-flex justify-content-end mb-2">
+    <form method="post" action="/mail/rescan" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='<i class=&quot;fa fa-spinner fa-spin me-1&quot;></i>Проверяю…';">
+        <input type="hidden" name="folder" value="{{ folder }}">
+        <button class="btn btn-sm btn-outline-light" title="Проверить все сохранённые письма текущей версией Phantom (после обновления правил или модели)">
+            <i class="fa fa-arrows-rotate me-1"></i>Перепроверить все письма
+        </button>
+    </form>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    {% for key, title in titles.items() %}
+        <li class="nav-item">
+            <a class="nav-link {% if key == folder %}active{% endif %}" href="/mail?folder={{ key }}">
+                {% if key == 'quarantine' %}<i class="fa fa-biohazard me-1"></i>{% elif key == 'inbox' %}<i class="fa fa-inbox me-1"></i>{% else %}<i class="fa fa-trash me-1"></i>{% endif %}
+                {{ title }} <span class="badge {% if key == 'quarantine' and counts[key] %}badge-sev-high{% else %}badge-sev-low{% endif %}">{{ counts[key] }}</span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>
+
+<div class="card card-soc">
+    <div class="card-body p-0">
+        {% if items %}
+        <div class="table-responsive">
+            <table class="table table-dark-soc mb-0 align-middle">
+                <thead>
+                    <tr><th>#</th><th>Получено</th><th>Источник</th><th>От кого</th><th>Тема</th><th>Вердикт</th><th>Оценка</th><th></th></tr>
+                </thead>
+                <tbody>
+                {% for m in items %}
+                    <tr style="cursor: pointer" onclick="window.location='/mail/{{ m.id }}'">
+                        <td class="small">{{ m.id }}</td>
+                        <td class="small" style="white-space: nowrap">{{ m.received_local }}</td>
+                        <td class="small">{% if (m.source or 'smtp').startswith('imap') %}<i class="fa fa-at me-1"></i>{{ m.source[5:] }}{% else %}<i class="fa fa-server me-1"></i>шлюз{% endif %}</td>
+                        <td class="small">{{ m.from_header or m.envelope_from }}</td>
+                        <td class="small">
+                            {% if m.verdict == 'suspicious' %}<span class="badge badge-sev-med me-1">ПОДОЗРИТЕЛЬНО</span>{{ m.subject or '(без темы)' }}
+                            {% else %}{{ m.display_subject }}{% endif %}
+                            {% if m.attachments %} <i class="fa fa-paperclip text-secondary" title="вложений: {{ m.attachments }}"></i>{% endif %}
+                        </td>
+                        <td class="small">
+                            {% set css = {'safe': 'low', 'suspicious': 'med', 'phishing': 'high', 'malware': 'high'}[m.verdict] %}
+                            <span class="badge badge-sev-{{ css }}">{{ {'safe': 'Безопасно', 'suspicious': 'Подозрительно', 'phishing': 'Фишинг', 'malware': 'Вредонос'}[m.verdict] }}</span>
+                        </td>
+                        <td class="small" style="font-family: var(--mono)">{{ m.score }}</td>
+                        <td class="small"><a href="/mail/{{ m.id }}">открыть</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="p-4 text-secondary">
+                {% if folder == 'quarantine' %}Карантин пуст.{% elif folder == 'deleted' %}Удалённых писем нет.{% else %}Писем пока нет.{% endif %}
+                <div class="small mt-2">
+                    Отправить демо-письма на шлюз (в папке проекта):
+                    <code>.venv\Scripts\python -m app.phishing.send_demo</code>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="form-check form-switch mt-3 small text-secondary">
+    <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+    <label class="form-check-label" for="autoRefresh">обновлять каждые 5 секунд</label>
+</div>
+
+<script>
+    (function () {
+        var box = document.getElementById('autoRefresh');
+        var key = 'phantomMailAutoRefresh';
+        try { if (localStorage.getItem(key) === '0') box.checked = false; } catch (e) {}
+        box.addEventListener('change', function () {
+            try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch (e) {}
+        });
+        var typing = false;
+        document.querySelectorAll('input, select').forEach(function (el) {
+            el.addEventListener('focus', function () { typing = true; });
+        });
+        setInterval(function () { if (box.checked && !typing && !document.querySelector('.alert')) window.location.reload(); }, 5000);
+    })();
+</script>
+{% endblock %}

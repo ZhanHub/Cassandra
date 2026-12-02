@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Импорт логов – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Импорт логов</h2>
+<p class="text-secondary mb-4">
+    Вставь или загрузи лог-файл. Каждая строка разбирается, проходит весь конвейер
+    (правила, корреляция, ML) и попадает в события и тревоги. Поддерживаются syslog/auth.log и JSON-строки.
+</p>
+
+{% if summary %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100"><div class="card-body">
+            <h6 class="text-secondary text-uppercase small mb-1">Обработано строк</h6>
+            <div class="h3 mb-0">{{ summary.events }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100"><div class="card-body">
+            <h6 class="text-secondary text-uppercase small mb-1">Поднято тревог</h6>
+            <div class="h3 mb-0 {% if summary.alerts %}text-danger{% endif %}">{{ summary.alerts }}</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card card-soc h-100"><div class="card-body">
+            <h6 class="text-secondary text-uppercase small mb-2">Сработавшие правила</h6>
+            {% if summary.by_rule %}
+                {% for name, count in summary.by_rule %}
+                    <span class="badge badge-sev-med me-1 mb-1">{{ name }} &times;{{ count }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="text-secondary small">правила не срабатывали</span>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+<div class="mb-4">
+    <a href="/alerts" class="btn btn-primary"><i class="fa fa-bell me-1"></i> Открыть тревоги</a>
+    <a href="/events" class="btn btn-outline-light ms-2"><i class="fa fa-list me-1"></i> Открыть события</a>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <div class="card card-soc">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Данные</h5></div>
+            <div class="card-body">
+                <form method="post" action="/import" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Вставить логи</label>
+                        <textarea name="text" rows="12" class="form-control" style="font-family: var(--mono); font-size: 0.85rem;"
+                                  placeholder="Jun 24 13:01:02 web-01 sshd[2211]: Failed password for invalid user admin from 203.0.113.66 port 51122 ssh2">{{ text }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Или загрузить файл</label>
+                        <input type="file" name="file" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-play me-1"></i> Обработать
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Готовые примеры</h5></div>
+            <div class="card-body">
+                {% if samples %}
+                    <p class="text-secondary small mb-3">Нажми, чтобы загрузить пример в форму.</p>
+                    {% for s in samples %}
+                        <a href="/import?sample={{ s }}" class="d-block mb-2">
+                            <i class="fa fa-file-lines me-1"></i> {{ s }}
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-secondary mb-0">Примеры не найдены.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

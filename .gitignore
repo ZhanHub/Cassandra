@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+.env
+
+phantom.db
+data/
+app/ml/*.joblib
+
+plan.md
+fishing.md
+phishing_ai_model/
+app/phishing/model_data_backup/

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Фишинг – Phantom{% endblock %}
+
+{% block content %}
+{% include "partials/phish_style.html" %}
+
+<h2 class="mb-2">Антифишинг</h2>
+<p class="text-secondary mb-4">
+    Загрузите подозрительное письмо файлом <code>.eml</code> — Phantom проверит отправителя, заголовки
+    (SPF/DKIM/DMARC), ссылки, текст и вложения и покажет, насколько это фишинг и почему.
+    Вложения анализируются статически и никогда не запускаются.
+</p>
+
+{% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-4">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Проверить письмо (.eml)</h5></div>
+            <div class="card-body">
+                <form method="post" action="/phishing/upload" enctype="multipart/form-data">
+                    <input type="file" name="file" accept=".eml,message/rfc822" class="form-control mb-2" required>
+                    <div class="text-secondary small mb-3">
+                        Outlook: «Файл → Сохранить как». Gmail: «⋮ → Скачать сообщение». Почта Mail.ru / Yandex:
+                        «Ещё → Скачать письмо».
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-shield-halved me-1"></i> Проверить файл
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if samples %}
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Демо-письма</h5></div>
+            <div class="card-body">
+                {% for s in samples %}
+                    <form method="post" action="/phishing/sample">
+                        <input type="hidden" name="name" value="{{ s }}">
+                        <button type="submit" class="btn btn-sm btn-outline-light ph-sample">
+                            <i class="fa fa-envelope me-1"></i> {{ s }}
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if metrics and metrics.evaluation %}
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header"><h5 class="mb-0">ML-модель</h5></div>
+            <div class="card-body">
+                <div class="small text-secondary mb-2">{{ metrics.model }} · версия {{ metrics.version }} · офлайн</div>
+                {% set names = {'modern_eml_test': 'Реальная почта 2023–2026 (тест)',
+                                'english_holdout': 'Английский (отложенная выборка)',
+                                'english_twente_external': 'Английский (внешний, Twente)',
+                                'ru_kz_handwritten': 'Рус/қаз (ручной тест)',
+                                'ru_kz_handwritten_ru': '— только русский',
+                                'ru_kz_handwritten_kz': '— только казахский'} %}
+                <table class="table table-dark-soc mb-2 align-middle">
+                    <thead><tr><th>Тест</th><th>n</th><th>Acc</th><th>Recall</th><th>FPR</th></tr></thead>
+                    <tbody>
+                    {% for key, label in names.items() %}
+                        {% set m = metrics.evaluation.get(key) %}
+                        {% if m %}
+                        <tr>
+                            <td class="small">{{ label }}</td>
+                            <td class="small">{{ m.n }}</td>
+                            <td class="small">{{ (m.accuracy * 100) | round(1) }}%</td>
+                            <td class="small">{{ (m.recall * 100) | round(1) }}%</td>
+                            <td class="small">{{ (m.false_positive_rate * 100) | round(1) }}%</td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% set eng = metrics.evaluation.get('engine_test') %}
+                {% if eng %}
+                    <div class="small mb-2">
+                        <b>Весь движок на тестовых письмах</b> (не участвовали в обучении):
+                        обычная почта — ложных тревог {{ eng.legit.flagged }} из {{ eng.legit.n }}
+                        ({{ (eng.legit.flagged_rate * 100) | round(1) }}%);
+                        фишинг — поймано {{ eng.phish.flagged }} из {{ eng.phish.n }}
+                        ({{ (eng.phish.flagged_rate * 100) | round(1) }}%).
+                    </div>
+                {% endif %}
+                {% set pot = metrics.evaluation.get('phishing_pot_engine') %}
+                {% if pot %}
+                    <div class="small mb-2">
+                        <b>Весь движок на реальных письмах Phishing Pot:</b>
+                        обнаружено {{ (pot.recall * 100) | round(1) }}% из {{ pot.n }}
+                        (фишинг/вредонос — {{ (pot.recall_phishing_or_malware * 100) | round(1) }}%).
+                    </div>
+                {% endif %}
+                <div class="text-secondary small">FPR — доля обычных писем, ошибочно названных фишингом.</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card card-soc">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Быстрая проверка текста</h5></div>
+            <div class="card-body">
+                <form method="post" action="/phishing">
+                    <div class="mb-2">
+                        <label class="form-label">Отправитель</label>
+                        <input type="text" name="sender" class="form-control" placeholder="Kaspi Bank <support@...>"
+                               value="{{ submitted.sender if submitted and submitted.sender else '' }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Тема</label>
+                        <input type="text" name="subject" class="form-control"
+                               value="{{ submitted.subject if submitted and submitted.subject else '' }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Текст письма или SMS</label>
+                        <textarea name="body" rows="5" class="form-control">{{ submitted.body if submitted and submitted.body else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ссылка</label>
+                        <input type="text" name="url" class="form-control" placeholder="https://..."
+                               value="{{ submitted.url if submitted and submitted.url else '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-outline-light w-100">
+                        <i class="fa fa-magnifying-glass me-1"></i> Проверить текст
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-8">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Результат</h5>
+                <span class="text-secondary small">
+                    ML:
+                    {% if model_available %}<span class="text-success">модель активна</span>
+                    {% elif model_installed %}<span class="text-warning">модель не загрузилась</span>
+                    {% else %}не установлена — работают правила{% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+            {% if scan %}
+                {% include "partials/phish_report.html" %}
+            {% else %}
+                <p class="text-secondary mb-3">Загрузите письмо слева или выберите демо-письмо.</p>
+                <h6 class="text-uppercase small text-secondary mb-2">Что проверяется</h6>
+                <ul class="small text-secondary mb-0">
+                    <li><b>Отправитель и заголовки</b> — имя против реального адреса, домены-двойники, Reply-To, SPF/DKIM/DMARC.</li>
+                    <li><b>Ссылки</b> — настоящий домен, бренд в поддомене, подмена текста ссылки, сокращатели, база угроз.</li>
+                    <li><b>Текст</b> — срочность, угрозы, просьбы кода из SMS / CVV, «служба безопасности банка» (рус/қаз/eng).</li>
+                    <li><b>Вложения</b> — исполняемые файлы, двойные расширения, макросы, JavaScript в PDF, архивы с паролем, HTML-формы входа.</li>
+                    <li><b>ML-модель</b> — если установлена.</li>
+                </ul>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

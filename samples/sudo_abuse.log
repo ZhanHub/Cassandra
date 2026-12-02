@@ -1,0 +1,115 @@
+Jun 24 09:00:00 app-01 sudo[2000]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:00:11 app-01 sudo[2001]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:00:22 db-01 sudo[2002]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:00:33 mail-01 sudo[2003]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:00:44 web-01 sudo[2004]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:00:55 web-01 sudo[2005]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:01:06 web-02 sudo[2006]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:01:17 web-01 sudo[2007]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:01:28 mail-01 sudo[2008]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:01:39 mail-01 sudo[2009]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:01:50 web-01 sudo[2010]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:02:01 gw-01 sudo[2011]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:02:12 gw-01 sudo[2012]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:02:23 gw-01 sudo[2013]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:02:34 web-01 sudo[2014]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:02:45 db-01 sudo[2015]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:02:56 web-01 sudo[2016]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:03:07 web-01 sudo[2017]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:03:18 db-01 sudo[2018]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:03:29 web-02 sudo[2019]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:03:40 app-01 sudo[2020]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:03:51 web-01 sudo[2021]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:04:02 app-01 sudo[2022]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:04:13 web-01 sudo[2023]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:04:24 db-01 sudo[2024]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:04:35 db-01 sudo[2025]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:04:46 gw-01 sudo[2026]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:04:57 app-01 sudo[2027]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:05:08 mail-01 sudo[2028]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:05:19 app-01 sudo[2029]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:05:30 mail-01 sudo[2030]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:05:41 gw-01 sudo[2031]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:05:52 app-01 sudo[2032]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:06:03 mail-01 sudo[2033]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:06:14 db-01 sudo[2034]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:06:25 db-01 sudo[2035]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:06:36 app-01 sudo[2036]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:06:47 app-01 sudo[2037]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:06:58 db-01 sudo[2038]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:07:09 web-02 sudo[2039]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:07:20 db-01 sudo[2040]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:07:31 db-01 sudo[2041]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:07:42 web-01 sudo[2042]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:07:53 app-01 sudo[2043]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:08:04 db-01 sudo[2044]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:08:15 web-01 sudo[2045]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:08:26 mail-01 sudo[2046]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:08:37 web-01 sudo[2047]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:08:48 gw-01 sudo[2048]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:08:59 db-01 sudo[2049]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 10:31:40 db-01 sudo[7000]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:31:51 db-01 sudo[7001]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:02 db-01 sudo[7002]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:13 db-01 sudo[7003]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:24 db-01 sudo[7004]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:35 db-01 sudo[7005]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:46 db-01 sudo[7006]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:32:57 db-01 sudo[7007]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:33:08 db-01 sudo[7008]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:33:19 db-01 sudo[7009]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:33:30 db-01 sudo[7010]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:33:41 db-01 sudo[7011]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:33:52 db-01 sudo[7012]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:34:03 db-01 sudo[7013]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 10:35:20 db-01 sudo[7099]: www-data : 3 incorrect password attempts ; COMMAND=/usr/bin/cat /etc/shadow
+Jun 24 09:09:10 gw-01 sudo[2050]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:09:21 app-01 sudo[2051]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:09:32 app-01 sudo[2052]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:09:43 gw-01 sudo[2053]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:09:54 gw-01 sudo[2054]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:10:05 web-01 sudo[2055]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:10:16 app-01 sudo[2056]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:10:27 mail-01 sudo[2057]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:10:38 web-02 sudo[2058]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:10:49 db-01 sudo[2059]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:11:00 web-01 sudo[2060]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:11:11 mail-01 sudo[2061]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:11:22 gw-01 sudo[2062]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:11:33 db-01 sudo[2063]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:11:44 app-01 sudo[2064]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:11:55 gw-01 sudo[2065]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:12:06 gw-01 sudo[2066]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:12:17 mail-01 sudo[2067]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:12:28 app-01 sudo[2068]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:12:39 web-02 sudo[2069]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:12:50 mail-01 sudo[2070]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:13:01 web-01 sudo[2071]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:13:12 app-01 sudo[2072]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:13:23 web-02 sudo[2073]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:13:34 web-01 sudo[2074]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:13:45 app-01 sudo[2075]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:13:56 app-01 sudo[2076]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:14:07 app-01 sudo[2077]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:14:18 app-01 sudo[2078]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:14:29 mail-01 sudo[2079]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:14:40 app-01 sudo[2080]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:14:51 web-01 sudo[2081]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:15:02 web-02 sudo[2082]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:15:13 db-01 sudo[2083]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:15:24 gw-01 sudo[2084]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:15:35 web-02 sudo[2085]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:15:46 mail-01 sudo[2086]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:15:57 app-01 sudo[2087]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:16:08 gw-01 sudo[2088]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:16:19 web-01 sudo[2089]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:16:30 db-01 sudo[2090]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:16:41 db-01 sudo[2091]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:16:52 web-01 sudo[2092]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:17:03 db-01 sudo[2093]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:17:14 gw-01 sudo[2094]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:17:25 db-01 sudo[2095]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:17:36 app-01 sudo[2096]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:17:47 web-02 sudo[2097]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:17:58 app-01 sudo[2098]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:18:09 db-01 sudo[2099]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/htop

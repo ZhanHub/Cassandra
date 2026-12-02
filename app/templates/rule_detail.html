@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Правило {{ rule.id if rule else "не найдено" }} – Phantom{% endblock %}
+
+{% block content %}
+{% if not rule %}
+    <div class="d-flex align-items-center mb-3">
+        <a href="/rules" class="btn btn-sm btn-outline-light me-3">
+            <i class="fa fa-arrow-left me-1"></i> К правилам
+        </a>
+        <h2 class="mb-0">Правило не найдено</h2>
+    </div>
+    <div class="card card-soc" style="max-width: 520px;">
+        <div class="card-body">
+            <p class="text-secondary mb-0">Правила с таким ID не существует.</p>
+        </div>
+    </div>
+{% else %}
+    <div class="d-flex align-items-center mb-3">
+        <a href="/rules" class="btn btn-sm btn-outline-light me-3">
+            <i class="fa fa-arrow-left me-1"></i> К правилам
+        </a>
+        <div>
+            <h2 class="mb-1">Правило #{{ rule.id }}</h2>
+            <div class="text-secondary small">{{ rule.name }}</div>
+        </div>
+        <div class="ms-auto">
+            <span class="status-pill-closed">{{ rule.rule_type or "custom" }}</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-6">
+            <div class="card card-soc">
+                <div class="card-header card-soc-header">
+                    <h5 class="mb-0">Сводка по правилу</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID</dt>
+                        <dd class="col-sm-8">{{ rule.id }}</dd>
+
+                        <dt class="col-sm-4">Название</dt>
+                        <dd class="col-sm-8">{{ rule.name }}</dd>
+
+                        <dt class="col-sm-4">Тип</dt>
+                        <dd class="col-sm-8">{{ rule.rule_type or "—" }}</dd>
+
+                        <dt class="col-sm-4">Важность</dt>
+                        <dd class="col-sm-8">
+                            {% if rule.severity >= 7 %}
+                                <span class="badge badge-sev-high">Крит. ({{ rule.severity }})</span>
+                            {% elif rule.severity >= 4 %}
+                                <span class="badge badge-sev-med">Средн. ({{ rule.severity }})</span>
+                            {% else %}
+                                <span class="badge badge-sev-low">Низк. ({{ rule.severity }})</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Создано</dt>
+                        <dd class="col-sm-8">{{ rule.created_at }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="card card-soc mb-4">
+                <div class="card-header card-soc-header">
+                    <h6 class="mb-0">Описание</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ rule.description or "Без описания" }}</p>
+                </div>
+            </div>
+
+            <div class="card card-soc">
+                <div class="card-header card-soc-header">
+                    <h6 class="mb-0">Условие</h6>
+                </div>
+                <div class="card-body">
+                    <div class="code-box">{{ rule.condition }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

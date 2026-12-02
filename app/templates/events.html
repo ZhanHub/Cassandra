@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% from 'partials/pagination.html' import pager %}
+
+{% block title %}События – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">События</h2>
+<p class="text-secondary mb-4">
+    События, поступающие от агентов Phantom и системных логов.
+</p>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+        <span>Список событий</span>
+        <span class="text-secondary small">Стр. {{ page }} из {{ pages }}</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark-soc table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Время</th>
+                    <th>Источник</th>
+                    <th>Хост</th>
+                    <th>Пользователь</th>
+                    <th>IP-адреса</th>
+                    <th>Тип события</th>
+                    <th>Важность</th>
+                    <th></th>
+                </tr>
+                </thead>
+
+                <tbody>
+                {% if events %}
+                    {% for e in events %}
+                        <tr>
+                            <td>{{ e.id }}</td>
+                            <td class="small">{{ e.timestamp }}</td>
+                            <td>{{ e.source }}</td>
+                            <td>{{ e.host }}</td>
+                            <td>{{ e.user }}</td>
+                            <td class="small">
+                                <div><strong>SRC:</strong> {{ e.src_ip }}</div>
+                                <div><strong>DST:</strong> {{ e.dst_ip }}</div>
+                            </td>
+                            <td><span class="fw-semibold">{{ e.event_type }}</span></td>
+                            <td>
+                                {% if e.severity >= 7 %}
+                                    <span class="badge badge-sev-high">Крит. ({{ e.severity }})</span>
+                                {% elif e.severity >= 4 %}
+                                    <span class="badge badge-sev-med">Средн. ({{ e.severity }})</span>
+                                {% else %}
+                                    <span class="badge badge-sev-low">Низк. ({{ e.severity }})</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-light">Подробнее</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-secondary py-4">Событий пока нет.</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-center">
+        {{ pager(page, pages, '/events') }}
+    </div>
+</div>
+
+<script>
+    let currentPage = {{ page }};
+    let limit = 20;
+    const autoRefresh = currentPage === 1;
+
+    async function refreshEvents() {
+        if (!autoRefresh) return;
+        try {
+            const res = await fetch(`/api/events?page=${currentPage}&limit=${limit}`);
+            const data = await res.json();
+            const tbody = document.querySelector("table tbody");
+            const oldIds = Array.from(tbody.querySelectorAll("tr")).map(row => parseInt(row.dataset.eid));
+            tbody.innerHTML = "";
+            data.items.forEach(e => {
+                const row = document.createElement("tr");
+                row.dataset.eid = e.id;
+                const isNew = oldIds.length && !oldIds.includes(e.id);
+                row.innerHTML = `
+                    <td>${e.id}</td>
+                    <td class="small">${e.timestamp}</td>
+                    <td>${e.source}</td>
+                    <td>${e.host}</td>
+                    <td>${e.user}</td>
+                    <td class="small"><div><strong>SRC:</strong> ${e.src_ip}</div><div><strong>DST:</strong> ${e.dst_ip}</div></td>
+                    <td><span class="fw-semibold">${e.event_type}</span></td>
+                    <td>${getSeverityBadge(e.severity)}</td>
+                    <td class="text-end"><a href="/events/${e.id}" class="btn btn-sm btn-outline-light">Подробнее</a></td>
+                `;
+                if (isNew) row.classList.add("highlight-row");
+                tbody.appendChild(row);
+            });
+        } catch (err) {
+            console.error("Ошибка автообновления:", err);
+        }
+    }
+
+    function getSeverityBadge(sev) {
+        if (sev >= 7) return `<span class="badge badge-sev-high">Крит. (${sev})</span>`;
+        if (sev >= 4) return `<span class="badge badge-sev-med">Средн. (${sev})</span>`;
+        return `<span class="badge badge-sev-low">Низк. (${sev})</span>`;
+    }
+
+    if (autoRefresh) setInterval(refreshEvents, 20000);
+</script>
+
+<style>
+    .highlight-row td {
+        animation: highlightFlash 1.6s ease-out;
+    }
+    @keyframes highlightFlash {
+        0% { background-color: rgba(43, 229, 208, 0.18); box-shadow: inset 3px 0 0 var(--accent); }
+        100% { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+    }
+</style>
+{% endblock %}

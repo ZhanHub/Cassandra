@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.env
+*.db
+agent/
+data/
+README.md
+plan.md
+.claude/

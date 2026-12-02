@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Правила обнаружения – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Правила обнаружения</h2>
+<p class="text-secondary mb-4">
+    Правила и корреляция — логика обнаружения.
+</p>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+        <span>Список правил</span>
+        <span class="text-secondary small">Всего: {{ rules|length }}</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark-soc table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Тип</th>
+                    <th>Важность</th>
+                    <th>Создано</th>
+                    <th></th>
+                </tr>
+                </thead>
+
+                <tbody>
+                {% if rules %}
+                    {% for r in rules %}
+                        <tr>
+                            <td>{{ r.id }}</td>
+                            <td class="fw-semibold">{{ r.name }}</td>
+                            <td class="text-secondary small">{{ r.rule_type }}</td>
+                            <td>
+                                {% if r.severity >= 8 %}
+                                    <span class="badge badge-sev-high">Крит. ({{ r.severity }})</span>
+                                {% elif r.severity >= 4 %}
+                                    <span class="badge badge-sev-med">Средн. ({{ r.severity }})</span>
+                                {% else %}
+                                    <span class="badge badge-sev-low">Низк. ({{ r.severity }})</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ r.created_at }}</td>
+                            <td class="text-end">
+                                <a href="/rules/{{ r.id }}" class="btn btn-sm btn-outline-light">Подробнее</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">Правил нет.</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

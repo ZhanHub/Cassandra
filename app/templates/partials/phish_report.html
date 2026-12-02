@@ -1,0 +1,123 @@
+{# Verdict, scale, sender summary, evidence, links and attachments of one check.
+   Expects: scan, groups; optional: alert_ids, submitted #}
+{% set css = scan.verdict_css %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+    <div>
+        <span class="badge badge-sev-{{ css }} fs-6">{{ scan.verdict_label }}</span>
+        {% if alert_ids %}
+            {% for aid in alert_ids %}
+                <a href="/alerts/{{ aid }}" class="ms-2 small">тревога #{{ aid }}</a>
+            {% endfor %}
+        {% endif %}
+        {% if scan.event_id %}
+            <a href="/events/{{ scan.event_id }}" class="ms-2 small text-secondary">событие #{{ scan.event_id }}</a>
+        {% endif %}
+        {% if submitted and submitted.filename %}
+            <div class="text-secondary small mt-2"><i class="fa fa-file me-1"></i>{{ submitted.filename }}</div>
+        {% endif %}
+    </div>
+    <div class="text-end">
+        <div class="text-secondary text-uppercase small">уровень угрозы</div>
+        <div class="ph-score {{ css }}">{{ scan.score }}<span class="fs-6 text-secondary">/100</span></div>
+    </div>
+</div>
+
+<div class="ph-scale-wrap mb-4">
+    <div class="ph-scale"><div class="z-safe"></div><div class="z-susp"></div><div class="z-phish"></div></div>
+    <div class="ph-marker" style="left: {{ scan.score }}%"></div>
+    <div class="ph-scale-labels"><span>0 · безопасно</span><span>25 · подозрительно</span><span>60 · фишинг</span><span>100</span></div>
+</div>
+
+{% set m = scan.message %}
+<dl class="row ph-kv mb-3">
+    <dt class="col-sm-3">От кого</dt>
+    <dd class="col-sm-9">{% if m.from_name %}{{ m.from_name }} {% endif %}{% if m.from_addr %}&lt;{{ m.from_addr }}&gt;{% endif %}{% if not m.from_name and not m.from_addr %}—{% endif %}</dd>
+    {% if m.reply_to %}<dt class="col-sm-3">Ответ на</dt><dd class="col-sm-9">{{ m.reply_to }}</dd>{% endif %}
+    {% if m.return_path %}<dt class="col-sm-3">Return-Path</dt><dd class="col-sm-9">{{ m.return_path }}</dd>{% endif %}
+    <dt class="col-sm-3">Тема</dt><dd class="col-sm-9">{{ m.subject or '—' }}</dd>
+    {% if m.has_headers %}
+        <dt class="col-sm-3">Подлинность</dt>
+        <dd class="col-sm-9">
+            {% for key in ['spf', 'dkim', 'dmarc'] %}
+                {% set v = m.auth.get(key) %}
+                <span class="ph-chip {% if v == 'pass' %}pass{% elif v in ['fail', 'softfail', 'permerror'] %}fail{% endif %}">{{ key|upper }}: {{ v or 'нет данных' }}</span>
+            {% endfor %}
+        </dd>
+    {% endif %}
+</dl>
+
+<h6 class="text-uppercase small text-secondary mb-2">Доказательства</h6>
+{% if groups %}
+    {% for g in groups %}
+        <div class="mb-3">
+            <div class="small fw-semibold mb-2">{{ g.name }}</div>
+            {% for e in g.entries %}
+                <div class="ph-ev {% if e.critical %}critical{% elif e.weight < 0 %}trust{% endif %}">
+                    <div class="d-flex gap-2 align-items-start">
+                        <span class="badge ph-weight {% if e.critical or e.weight >= 45 %}badge-sev-high{% elif e.weight > 0 %}badge-sev-med{% else %}badge-sev-low{% endif %}">
+                            {% if e.weight > 0 %}+{{ e.weight }}{% elif e.weight < 0 %}{{ e.weight }}{% else %}info{% endif %}
+                        </span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">{% if e.critical %}<i class="fa fa-biohazard me-1 text-danger"></i>{% endif %}{{ e.title }}</div>
+                            {% if e.detail %}<div class="text-secondary small">{{ e.detail }}</div>{% endif %}
+                            {% if e.proof %}<div class="ph-proof">{{ e.proof }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="text-secondary small">Явных признаков фишинга не найдено.</p>
+{% endif %}
+
+{% if scan.urls %}
+    <h6 class="text-uppercase small text-secondary mt-4 mb-2">Ссылки ({{ scan.urls|length }})</h6>
+    <div class="table-responsive">
+        <table class="table table-dark-soc mb-0 align-middle">
+            <thead><tr><th>Текст в письме</th><th>Куда ведёт на самом деле</th><th>Домен</th><th>Риск</th></tr></thead>
+            <tbody>
+            {% for u in scan.urls %}
+                <tr>
+                    <td class="small">{{ u.text or '—' }}</td>
+                    <td class="small" style="word-break: break-all">{{ u.url }}</td>
+                    <td class="small">{{ u.domain }}{% if u.official %} <span class="badge badge-sev-low">офиц.</span>{% endif %}</td>
+                    <td class="small">
+                        {% if u.risk >= 45 %}<span class="badge badge-sev-high">{{ u.risk }}</span>
+                        {% elif u.risk > 0 %}<span class="badge badge-sev-med">{{ u.risk }}</span>
+                        {% else %}<span class="badge badge-sev-low">0</span>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+{% if scan.attachments %}
+    <h6 class="text-uppercase small text-secondary mt-4 mb-2">Вложения ({{ scan.attachments|length }})</h6>
+    <div class="table-responsive">
+        <table class="table table-dark-soc mb-0 align-middle">
+            <thead><tr><th>Файл</th><th>Настоящий тип</th><th>Размер</th><th>SHA-256</th><th>Риск</th></tr></thead>
+            <tbody>
+            {% for a in scan.attachments %}
+                <tr>
+                    <td class="small">{{ a.filename }}
+                        {% for i in a.inner %}
+                            <div class="text-secondary">↳ {{ i.filename.split(' → ')[-1] }}{% if i.encrypted %} <i class="fa fa-lock"></i>{% endif %}</div>
+                        {% endfor %}
+                    </td>
+                    <td class="small">{{ a.type }}</td>
+                    <td class="small">{{ (a.size / 1024) | round(1) }} КБ</td>
+                    <td class="small" style="font-family: var(--mono)" title="{{ a.sha256 }}">{{ a.sha256[:16] }}…</td>
+                    <td class="small">
+                        {% if a.risk >= 45 %}<span class="badge badge-sev-high">{{ a.risk }}</span>
+                        {% elif a.risk > 0 %}<span class="badge badge-sev-med">{{ a.risk }}</span>
+                        {% else %}<span class="badge badge-sev-low">0</span>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

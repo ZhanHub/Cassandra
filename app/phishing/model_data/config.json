@@ -1,0 +1,141 @@
+{
+  "model": "char n-gram TF-IDF + logistic regression",
+  "version": "20261202-1101",
+  "trained_at": "2026-12-02T11:01:22+00:00",
+  "threshold": 0.96,
+  "threshold_selection": {
+    "max_fpr": 0.02,
+    "tune_fpr": 0.0187,
+    "tune_recall": 0.7865
+  },
+  "vectorizer": {
+    "analyzer": "char_wb",
+    "ngram_range": [
+      3,
+      5
+    ],
+    "n_features": 524288,
+    "alternate_sign": false,
+    "norm": null,
+    "lowercase": false
+  },
+  "C": 4.0,
+  "ru_kz_sample_weight": 12.0,
+  "legit_eml_weight": 3.0,
+  "training_samples": {
+    "english_base": 24233,
+    "ru_kz": 1215,
+    "your_inbox": 491,
+    "phishing_pot": 3595
+  },
+  "english_sources": {
+    "Nazario_5": 3065,
+    "Nigerian_Fraud": 2500,
+    "SpamAssasin": 5809,
+    "Ling": 2859,
+    "CEAS_08": 4000,
+    "Enron": 6000
+  },
+  "evaluation": {
+    "modern_eml_test": {
+      "n": 1346,
+      "accuracy": 0.7979,
+      "precision": 0.9947,
+      "recall": 0.7769,
+      "f1": 0.8724,
+      "false_positive_rate": 0.0336,
+      "confusion": {
+        "tp": 930,
+        "fp": 5,
+        "tn": 144,
+        "fn": 267
+      },
+      "note": "ваша почта (по доменам отправителей) + Phishing Pot, не участвовали в обучении"
+    },
+    "english_twente_external": {
+      "n": 2000,
+      "accuracy": 0.7365,
+      "precision": 0.7596,
+      "recall": 0.692,
+      "f1": 0.7242,
+      "false_positive_rate": 0.219,
+      "confusion": {
+        "tp": 692,
+        "fp": 219,
+        "tn": 781,
+        "fn": 308
+      }
+    },
+    "ru_kz_handwritten": {
+      "n": 80,
+      "accuracy": 0.5875,
+      "precision": 1.0,
+      "recall": 0.175,
+      "f1": 0.2979,
+      "false_positive_rate": 0.0,
+      "confusion": {
+        "tp": 7,
+        "fp": 0,
+        "tn": 40,
+        "fn": 33
+      }
+    },
+    "ru_kz_handwritten_kz": {
+      "n": 38,
+      "accuracy": 0.6053,
+      "precision": 1.0,
+      "recall": 0.1667,
+      "f1": 0.2857,
+      "false_positive_rate": 0.0,
+      "confusion": {
+        "tp": 3,
+        "fp": 0,
+        "tn": 20,
+        "fn": 15
+      }
+    },
+    "ru_kz_handwritten_ru": {
+      "n": 42,
+      "accuracy": 0.5714,
+      "precision": 1.0,
+      "recall": 0.1818,
+      "f1": 0.3077,
+      "false_positive_rate": 0.0,
+      "confusion": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 20,
+        "fn": 18
+      }
+    },
+    "engine_test": {
+      "legit": {
+        "n": 149,
+        "verdicts": {
+          "safe": 121,
+          "suspicious": 21,
+          "phishing": 7
+        },
+        "flagged": 28,
+        "flagged_rate": 0.1879,
+        "phishing_or_malware": 7
+      },
+      "phish": {
+        "n": 600,
+        "verdicts": {
+          "phishing": 347,
+          "suspicious": 177,
+          "safe": 76
+        },
+        "flagged": 524,
+        "flagged_rate": 0.8733,
+        "phishing_or_malware": 347
+      }
+    }
+  },
+  "accuracy": 0.7979,
+  "recall": 0.7769,
+  "f1": 0.8724,
+  "false_positive_rate": 0.0336,
+  "headline_test": "modern_eml_test"
+}

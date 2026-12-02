@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Письмо #{{ item.id }} – Phantom{% endblock %}
+
+{% block content %}
+{% include "partials/phish_style.html" %}
+
+<div class="mb-3">
+    <a href="/mail?folder={{ item.folder }}" class="small"><i class="fa fa-arrow-left me-1"></i>{{ titles[item.folder] }}</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2 class="mb-1">{{ item.display_subject }}</h2>
+        <div class="text-secondary small">
+            Письмо #{{ item.id }} · получено {{ item.received_local }} ·
+            {% if (item.source or 'smtp').startswith('imap') %}из ящика {{ item.source[5:] }}{% else %}через шлюз от {{ item.peer }}{% endif %}
+            · папка: <b>{{ titles[item.folder] }}</b>{% if item.relayed %} · доставлено на почтовый сервер{% endif %}
+        </div>
+        {% if item.previous %}<div class="small mt-1 text-secondary"><i class="fa fa-arrows-rotate me-1"></i>Перепроверено новой версией Phantom. Было: {{ item.previous }} → стало: {{ item.verdict }} {{ item.score }}</div>{% endif %}
+        {% if item.note %}<div class="small mt-1"><i class="fa fa-circle-info me-1"></i>{{ item.note }}</div>{% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if item.folder == 'quarantine' %}
+            <form method="post" action="/mail/{{ item.id }}/release"
+                  onsubmit="return confirm('Выпустить письмо из карантина во «Входящие»? Делайте это, только если уверены, что это ложная тревога.');">
+                <button class="btn btn-sm btn-outline-light"><i class="fa fa-unlock me-1"></i>Выпустить</button>
+            </form>
+        {% elif item.folder == 'inbox' %}
+            <form method="post" action="/mail/{{ item.id }}/quarantine">
+                <button class="btn btn-sm btn-outline-light"><i class="fa fa-flag me-1"></i>Это фишинг → в карантин</button>
+            </form>
+        {% endif %}
+        {% if item.folder != 'deleted' %}
+            <form method="post" action="/mail/{{ item.id }}/delete">
+                <button class="btn btn-sm btn-outline-light"><i class="fa fa-trash me-1"></i>Удалить</button>
+            </form>
+        {% endif %}
+        <a class="btn btn-sm btn-outline-light" href="/mail/{{ item.id }}/download"
+           title="Скачать исходник для анализа. Не открывайте вложения на рабочем компьютере.">
+            <i class="fa fa-download me-1"></i>.eml
+        </a>
+    </div>
+</div>
+
+{% set from_imap = (item.source or 'smtp').startswith('imap') %}
+{% if item.folder == 'quarantine' and from_imap %}
+    <div class="alert alert-danger small">
+        <i class="fa fa-biohazard me-1"></i>
+        Phantom признал письмо опасным. Оно осталось в ящике <b>{{ item.source[5:] }}</b>:
+        не переходите по ссылкам, не открывайте вложения и удалите письмо в почте.
+    </div>
+{% elif item.folder == 'quarantine' %}
+    <div class="alert alert-danger small">
+        <i class="fa fa-biohazard me-1"></i>
+        Письмо задержано шлюзом и <b>не доставлено получателю</b> ({{ (item.envelope_to or [])|join(', ') }}).
+    </div>
+{% elif item.verdict == 'suspicious' %}
+    <div class="alert alert-warning small">
+        <i class="fa fa-triangle-exclamation me-1"></i>
+        Письмо доставлено с пометкой <b>[ПОДОЗРИТЕЛЬНО]</b>. Не переходите по ссылкам и не открывайте вложения, пока не убедитесь, что отправитель настоящий.
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Проверка Phantom</h5></div>
+            <div class="card-body">
+                {% if scan %}
+                    {% include "partials/phish_report.html" %}
+                {% else %}
+                    <p class="text-secondary">Нет данных проверки.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Текст письма</h5></div>
+            <div class="card-body">
+                <div class="text-secondary small mb-2">Показан только текст: HTML, картинки и ссылки из письма не открываются.</div>
+                <div class="ph-proof" style="white-space: pre-wrap; max-height: 420px; overflow: auto; font-size: 0.8rem">{{ body_text or '(пусто)' }}</div>
+            </div>
+        </div>
+        <div class="card card-soc">
+            <div class="card-header card-soc-header"><h5 class="mb-0">Заголовки</h5></div>
+            <div class="card-body">
+                <div class="ph-proof" style="white-space: pre-wrap; max-height: 320px; overflow: auto">{% for h in headers %}{{ h }}
+{% endfor %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

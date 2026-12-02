@@ -1,0 +1,130 @@
+Jun 24 09:00:00 db-01 CRON[3000]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:00:11 mail-01 sudo[2001]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:00:22 app-01 sshd[1002]: Failed password for backup from 10.0.0.13 port 40002 ssh2
+Jun 24 09:00:33 web-02 sshd[1003]: Accepted publickey for devops from 10.0.0.36 port 40003 ssh2
+Jun 24 09:00:44 web-01 nginx[5004]: 151.101.1.140 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:00:55 web-01 nginx[5005]: 10.0.0.46 POST /api/products?category=spa HTTP/1.1 200
+Jun 24 09:01:06 web-01 CRON[3006]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:01:17 web-01 nginx[5007]: 10.0.0.28 GET /dashboard HTTP/1.1 200
+Jun 24 09:01:28 app-01 sshd[1008]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:01:39 web-02 sshd[1009]: Accepted publickey for backup from 10.0.0.50 port 40009 ssh2
+Jun 24 09:01:50 web-01 nginx[5010]: 10.0.0.46 GET / HTTP/1.1 200
+Jun 24 09:02:01 mail-01 sudo[2011]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:02:12 web-02 nginx[5012]: 10.0.0.33 GET /static/app.css HTTP/1.1 200
+Jun 24 09:02:23 web-02 sudo[2013]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:02:34 app-01 sshd[1014]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:02:45 web-01 nginx[5015]: 10.0.0.17 POST /favicon.ico HTTP/1.1 200
+Jun 24 09:02:56 web-02 sudo[2016]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:03:07 mail-01 sshd[1017]: Accepted publickey for jdoe from 10.0.0.58 port 40017 ssh2
+Jun 24 09:03:18 db-01 sshd[1018]: Accepted publickey for mkim from 10.0.0.48 port 40018 ssh2
+Jun 24 09:03:29 mail-01 sshd[1019]: Accepted publickey for jdoe from 10.0.0.27 port 40019 ssh2
+Jun 24 09:03:40 gw-01 sshd[1020]: Accepted publickey for mkim from 10.0.0.51 port 40020 ssh2
+Jun 24 09:03:51 gw-01 sudo[2021]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:04:02 mail-01 CRON[3022]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:04:13 db-01 sshd[1023]: Accepted publickey for devops from 10.0.0.32 port 40023 ssh2
+Jun 24 09:04:24 web-01 nginx[5024]: 10.0.0.59 GET /static/app.css HTTP/1.1 200
+Jun 24 09:04:35 gw-01 sshd[1025]: Accepted publickey for devops from 10.0.0.41 port 40025 ssh2
+Jun 24 09:04:46 web-02 nginx[5026]: 104.16.85.20 POST /api/health HTTP/1.1 200
+Jun 24 09:04:57 app-01 sshd[1027]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:05:08 mail-01 CRON[3028]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:05:19 web-02 sshd[1029]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:05:30 web-01 nginx[5030]: 10.0.0.26 GET /static/app.css HTTP/1.1 200
+Jun 24 09:05:41 web-02 nginx[5031]: 10.0.0.49 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:05:52 web-02 sudo[2032]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:06:03 gw-01 sudo[2033]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:06:14 gw-01 sudo[2034]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:06:25 mail-01 sshd[1035]: Accepted publickey for devops from 10.0.0.50 port 40035 ssh2
+Jun 24 09:06:36 web-02 sshd[1036]: Accepted publickey for asmith from 10.0.0.38 port 40036 ssh2
+Jun 24 09:06:47 web-01 nginx[5037]: 10.0.0.10 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:06:58 app-01 sshd[1038]: Accepted publickey for mkim from 10.0.0.49 port 40038 ssh2
+Jun 24 09:07:09 web-01 nginx[5039]: 10.0.0.50 GET /static/app.css HTTP/1.1 200
+Jun 24 09:07:20 app-01 sshd[1040]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:07:31 web-02 nginx[5041]: 10.0.0.15 GET /api/health HTTP/1.1 200
+Jun 24 09:07:42 gw-01 sshd[1042]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:07:53 web-01 nginx[5043]: 10.0.0.43 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:08:04 web-01 nginx[5044]: 10.0.0.58 GET /favicon.ico HTTP/1.1 200
+Jun 24 09:08:15 gw-01 CRON[3045]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:08:26 gw-01 sudo[2046]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:08:37 web-02 sshd[1047]: Accepted publickey for asmith from 10.0.0.44 port 40047 ssh2
+Jun 24 09:08:48 app-01 sshd[1048]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:08:59 web-02 sudo[2049]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:09:10 web-02 sshd[1050]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:09:21 web-01 sudo[2051]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:09:32 web-02 sudo[2052]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:09:43 gw-01 CRON[3053]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:09:54 db-01 sshd[1054]: Accepted publickey for jdoe from 10.0.0.24 port 40054 ssh2
+Jun 24 09:10:05 db-01 sshd[1055]: pam_unix(sshd:session): session opened for user backup by (uid=0)
+Jun 24 09:10:16 mail-01 CRON[3056]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:10:27 db-01 sudo[2057]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:10:38 gw-01 sshd[1058]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:10:49 mail-01 CRON[3059]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:11:00 mail-01 sudo[2060]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:11:11 gw-01 sshd[1061]: Failed password for devops from 10.0.0.57 port 40061 ssh2
+Jun 24 09:11:22 gw-01 sshd[1062]: Accepted publickey for asmith from 10.0.0.11 port 40062 ssh2
+Jun 24 09:11:33 mail-01 sudo[2063]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:11:44 app-01 CRON[3064]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:11:55 gw-01 CRON[3065]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:12:06 web-01 nginx[5066]: 10.0.0.11 GET / HTTP/1.1 200
+Jun 24 09:12:17 app-01 sudo[2067]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:12:28 web-02 sudo[2068]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:12:39 db-01 sshd[1069]: pam_unix(sshd:session): session opened for user backup by (uid=0)
+Jun 24 09:12:50 db-01 sshd[1070]: Accepted publickey for devops from 10.0.0.18 port 40070 ssh2
+Jun 24 09:13:01 gw-01 sshd[1071]: Accepted publickey for devops from 10.0.0.52 port 40071 ssh2
+Jun 24 09:13:12 web-01 nginx[5072]: 10.0.0.44 GET /api/health HTTP/1.1 200
+Jun 24 09:13:23 mail-01 sudo[2073]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:13:34 web-02 sshd[1074]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:13:45 app-01 sshd[1075]: Accepted publickey for backup from 10.0.0.43 port 40075 ssh2
+Jun 24 09:13:56 web-01 CRON[3076]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:14:07 web-01 sshd[1077]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:14:18 web-01 nginx[5078]: 10.0.0.58 POST /index.html HTTP/1.1 200
+Jun 24 09:14:29 web-01 nginx[5079]: 10.0.0.54 POST /static/app.css HTTP/1.1 200
+Jun 24 09:14:40 web-02 nginx[5080]: 10.0.0.42 GET /api/users/me HTTP/1.1 200
+Jun 24 09:14:51 app-01 CRON[3081]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:15:02 web-02 sudo[2082]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:15:13 web-01 sshd[1083]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:15:24 mail-01 sshd[1084]: Failed password for mkim from 10.0.0.17 port 40084 ssh2
+Jun 24 09:15:35 web-02 CRON[3085]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:15:46 gw-01 sudo[2086]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:15:57 web-02 CRON[3087]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:16:08 web-02 sudo[2088]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:16:19 mail-01 sshd[1089]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:16:30 web-02 nginx[5090]: 10.0.0.22 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:16:41 web-01 sudo[2091]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:16:52 web-01 nginx[5092]: 10.0.0.34 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:17:03 app-01 CRON[3093]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:17:14 web-01 CRON[3094]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:17:25 web-02 CRON[3095]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:17:36 web-01 sshd[1096]: Failed password for mkim from 10.0.0.12 port 40096 ssh2
+Jun 24 09:17:47 web-02 sshd[1097]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:17:58 gw-01 sudo[2098]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:18:09 web-02 nginx[5099]: 10.0.0.54 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:18:20 db-01 sshd[1100]: Failed password for asmith from 10.0.0.37 port 40100 ssh2
+Jun 24 09:18:31 db-01 CRON[3101]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:18:42 gw-01 sshd[1102]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:18:53 web-02 sshd[1103]: Accepted publickey for jdoe from 10.0.0.39 port 40103 ssh2
+Jun 24 09:19:04 web-02 nginx[5104]: 10.0.0.49 GET /api/health HTTP/1.1 200
+Jun 24 09:19:15 app-01 sudo[2105]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:19:26 db-01 sshd[1106]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:19:37 app-01 sudo[2107]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:19:48 app-01 sudo[2108]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:19:59 web-01 CRON[3109]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:20:10 web-01 sshd[1110]: Failed password for backup from 10.0.0.45 port 40110 ssh2
+Jun 24 09:20:21 web-02 nginx[5111]: 10.0.0.16 POST /blog/2026/news HTTP/1.1 200
+Jun 24 09:20:32 web-02 nginx[5112]: 10.0.0.42 GET /static/app.css HTTP/1.1 200
+Jun 24 09:20:43 web-02 sshd[1113]: Failed password for asmith from 10.0.0.35 port 40113 ssh2
+Jun 24 09:20:54 web-01 sudo[2114]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:21:05 gw-01 sudo[2115]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/bin/journalctl -u app
+Jun 24 09:21:16 web-02 sshd[1116]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:21:27 web-02 nginx[5117]: 10.0.0.12 GET /api/orders?page=2 HTTP/1.1 200
+Jun 24 09:21:38 web-02 sshd[1118]: Accepted publickey for jdoe from 10.0.0.26 port 40118 ssh2
+Jun 24 09:21:49 db-01 CRON[3119]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:22:00 app-01 sshd[1120]: Accepted publickey for jdoe from 10.0.0.29 port 40120 ssh2
+Jun 24 09:22:11 web-02 sshd[1121]: Accepted publickey for devops from 10.0.0.15 port 40121 ssh2
+Jun 24 09:22:22 app-01 sudo[2122]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:22:33 web-01 sshd[1123]: Accepted publickey for jdoe from 10.0.0.19 port 40123 ssh2
+Jun 24 09:22:44 web-01 sshd[1124]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:22:55 web-01 nginx[5125]: 10.0.0.52 POST /api/products?category=spa HTTP/1.1 200
+Jun 24 09:23:06 db-01 sudo[2126]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:23:17 db-01 sudo[2127]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:23:28 gw-01 CRON[3128]: (root) CMD (/usr/local/bin/backup.sh)
+Jun 24 09:23:39 web-01 nginx[5129]: 10.0.0.43 GET /favicon.ico HTTP/1.1 200

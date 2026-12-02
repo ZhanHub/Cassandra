@@ -1,0 +1,124 @@
+Jun 24 09:00:00 db-01 sshd[1000]: Accepted publickey for devops from 10.0.0.15 port 40000 ssh2
+Jun 24 09:00:11 mail-01 sshd[1001]: Accepted publickey for asmith from 10.0.0.33 port 40001 ssh2
+Jun 24 09:00:22 mail-01 sshd[1002]: Accepted publickey for asmith from 10.0.0.30 port 40002 ssh2
+Jun 24 09:00:33 mail-01 sshd[1003]: Accepted publickey for jdoe from 10.0.0.50 port 40003 ssh2
+Jun 24 09:00:44 gw-01 sshd[1004]: Accepted publickey for devops from 10.0.0.12 port 40004 ssh2
+Jun 24 09:00:55 mail-01 sshd[1005]: Accepted publickey for jdoe from 10.0.0.13 port 40005 ssh2
+Jun 24 09:01:06 gw-01 sshd[1006]: Accepted publickey for jdoe from 10.0.0.48 port 40006 ssh2
+Jun 24 09:01:17 db-01 sshd[1007]: Accepted publickey for mkim from 10.0.0.49 port 40007 ssh2
+Jun 24 09:01:28 gw-01 sshd[1008]: Accepted publickey for mkim from 10.0.0.27 port 40008 ssh2
+Jun 24 09:01:39 gw-01 sshd[1009]: Failed password for backup from 10.0.0.50 port 40009 ssh2
+Jun 24 09:01:50 web-01 sshd[1010]: Accepted publickey for jdoe from 10.0.0.24 port 40010 ssh2
+Jun 24 09:02:01 gw-01 sshd[1011]: Accepted publickey for devops from 10.0.0.59 port 40011 ssh2
+Jun 24 09:02:12 db-01 sshd[1012]: Accepted publickey for devops from 10.0.0.41 port 40012 ssh2
+Jun 24 09:02:23 mail-01 sshd[1013]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:02:34 gw-01 sshd[1014]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:02:45 app-01 sshd[1015]: Failed password for asmith from 10.0.0.30 port 40015 ssh2
+Jun 24 09:02:56 mail-01 sshd[1016]: Accepted publickey for mkim from 10.0.0.48 port 40016 ssh2
+Jun 24 09:03:07 web-02 sshd[1017]: Accepted publickey for devops from 10.0.0.58 port 40017 ssh2
+Jun 24 09:03:18 mail-01 sshd[1018]: Accepted publickey for jdoe from 10.0.0.51 port 40018 ssh2
+Jun 24 09:03:29 app-01 sshd[1019]: Accepted publickey for backup from 10.0.0.30 port 40019 ssh2
+Jun 24 09:03:40 mail-01 sshd[1020]: Accepted publickey for jdoe from 10.0.0.14 port 40020 ssh2
+Jun 24 09:03:51 web-01 sshd[1021]: Accepted publickey for asmith from 10.0.0.16 port 40021 ssh2
+Jun 24 09:04:02 gw-01 sshd[1022]: Accepted publickey for devops from 10.0.0.21 port 40022 ssh2
+Jun 24 09:04:13 mail-01 sshd[1023]: Failed password for devops from 10.0.0.49 port 40023 ssh2
+Jun 24 09:04:24 web-02 sshd[1024]: pam_unix(sshd:session): session opened for user backup by (uid=0)
+Jun 24 09:04:35 web-01 sshd[1025]: Accepted publickey for mkim from 10.0.0.28 port 40025 ssh2
+Jun 24 09:04:46 db-01 sshd[1026]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:04:57 web-02 sshd[1027]: Accepted publickey for devops from 10.0.0.25 port 40027 ssh2
+Jun 24 09:05:08 web-02 sshd[1028]: Failed password for asmith from 10.0.0.28 port 40028 ssh2
+Jun 24 09:05:19 app-01 sshd[1029]: Accepted publickey for asmith from 10.0.0.30 port 40029 ssh2
+Jun 24 09:05:30 db-01 sshd[1030]: Accepted publickey for asmith from 10.0.0.42 port 40030 ssh2
+Jun 24 09:05:41 gw-01 sshd[1031]: Accepted publickey for jdoe from 10.0.0.51 port 40031 ssh2
+Jun 24 09:05:52 web-01 sshd[1032]: Accepted publickey for jdoe from 10.0.0.10 port 40032 ssh2
+Jun 24 09:06:03 web-02 sshd[1033]: Accepted publickey for devops from 10.0.0.33 port 40033 ssh2
+Jun 24 09:06:14 db-01 sshd[1034]: Accepted publickey for asmith from 10.0.0.17 port 40034 ssh2
+Jun 24 09:06:25 app-01 sshd[1035]: Failed password for backup from 10.0.0.22 port 40035 ssh2
+Jun 24 09:06:36 db-01 sshd[1036]: Accepted publickey for backup from 10.0.0.21 port 40036 ssh2
+Jun 24 09:06:47 db-01 sshd[1037]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:06:58 gw-01 sshd[1038]: Accepted publickey for backup from 10.0.0.32 port 40038 ssh2
+Jun 24 09:07:09 db-01 sshd[1039]: Accepted publickey for mkim from 10.0.0.19 port 40039 ssh2
+Jun 24 09:07:20 db-01 sshd[1040]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:07:31 web-02 sshd[1041]: Accepted publickey for jdoe from 10.0.0.30 port 40041 ssh2
+Jun 24 09:07:42 db-01 sshd[1042]: Accepted publickey for asmith from 10.0.0.49 port 40042 ssh2
+Jun 24 09:07:53 web-02 sshd[1043]: Accepted publickey for jdoe from 10.0.0.41 port 40043 ssh2
+Jun 24 09:08:04 web-01 sshd[1044]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:08:15 gw-01 sshd[1045]: pam_unix(sshd:session): session opened for user backup by (uid=0)
+Jun 24 09:08:26 web-01 sshd[1046]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:08:37 mail-01 sshd[1047]: Accepted publickey for mkim from 10.0.0.52 port 40047 ssh2
+Jun 24 09:08:48 web-01 sshd[1048]: Accepted publickey for mkim from 10.0.0.57 port 40048 ssh2
+Jun 24 09:08:59 db-01 sshd[1049]: Accepted publickey for devops from 10.0.0.36 port 40049 ssh2
+Jun 24 09:09:10 db-01 sshd[1050]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:09:21 web-02 sshd[1051]: Failed password for jdoe from 10.0.0.37 port 40051 ssh2
+Jun 24 09:09:32 mail-01 sshd[1052]: Accepted publickey for jdoe from 10.0.0.15 port 40052 ssh2
+Jun 24 09:09:43 db-01 sshd[1053]: Accepted publickey for devops from 10.0.0.59 port 40053 ssh2
+Jun 24 09:09:54 web-01 sshd[1054]: Accepted publickey for jdoe from 10.0.0.45 port 40054 ssh2
+Jun 24 09:10:05 mail-01 sshd[1055]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:10:16 db-01 sshd[1056]: Accepted publickey for backup from 10.0.0.20 port 40056 ssh2
+Jun 24 09:55:00 web-01 sshd[9000]: Failed password for admin from 91.200.12.88 port 53000 ssh2
+Jun 24 09:55:11 web-02 sshd[9001]: Failed password for admin from 91.200.12.88 port 53001 ssh2
+Jun 24 09:55:22 db-01 sshd[9002]: Failed password for admin from 91.200.12.88 port 53002 ssh2
+Jun 24 09:55:33 mail-01 sshd[9003]: Failed password for admin from 91.200.12.88 port 53003 ssh2
+Jun 24 09:55:44 app-01 sshd[9004]: Failed password for admin from 91.200.12.88 port 53004 ssh2
+Jun 24 09:55:55 gw-01 sshd[9005]: Failed password for admin from 91.200.12.88 port 53005 ssh2
+Jun 24 09:56:06 web-01 sshd[9006]: Failed password for admin from 91.200.12.88 port 53006 ssh2
+Jun 24 09:56:17 web-02 sshd[9007]: Failed password for admin from 91.200.12.88 port 53007 ssh2
+Jun 24 09:56:28 db-01 sshd[9008]: Failed password for admin from 91.200.12.88 port 53008 ssh2
+Jun 24 09:56:39 mail-01 sshd[9009]: Failed password for admin from 91.200.12.88 port 53009 ssh2
+Jun 24 09:56:50 app-01 sshd[9010]: Failed password for admin from 91.200.12.88 port 53010 ssh2
+Jun 24 09:57:01 gw-01 sshd[9011]: Failed password for admin from 91.200.12.88 port 53011 ssh2
+Jun 24 09:57:12 web-01 sshd[9012]: Failed password for admin from 91.200.12.88 port 53012 ssh2
+Jun 24 09:57:23 web-02 sshd[9013]: Failed password for admin from 91.200.12.88 port 53013 ssh2
+Jun 24 09:57:34 db-01 sshd[9014]: Failed password for admin from 91.200.12.88 port 53014 ssh2
+Jun 24 09:57:45 mail-01 sshd[9015]: Failed password for admin from 91.200.12.88 port 53015 ssh2
+Jun 24 09:57:56 app-01 sshd[9016]: Failed password for admin from 91.200.12.88 port 53016 ssh2
+Jun 24 09:58:07 gw-01 sshd[9017]: Failed password for admin from 91.200.12.88 port 53017 ssh2
+Jun 24 09:58:18 web-01 sshd[9018]: Failed password for admin from 91.200.12.88 port 53018 ssh2
+Jun 24 09:58:29 web-02 sshd[9019]: Failed password for admin from 91.200.12.88 port 53019 ssh2
+Jun 24 09:58:40 db-01 sshd[9020]: Failed password for admin from 91.200.12.88 port 53020 ssh2
+Jun 24 09:58:51 mail-01 sshd[9021]: Failed password for admin from 91.200.12.88 port 53021 ssh2
+Jun 24 09:59:02 app-01 sshd[9022]: Failed password for admin from 91.200.12.88 port 53022 ssh2
+Jun 24 09:59:13 gw-01 sshd[9023]: Failed password for admin from 91.200.12.88 port 53023 ssh2
+Jun 24 09:10:27 db-01 sshd[1057]: Accepted publickey for asmith from 10.0.0.43 port 40057 ssh2
+Jun 24 09:10:38 web-01 sshd[1058]: Accepted publickey for jdoe from 10.0.0.34 port 40058 ssh2
+Jun 24 09:10:49 web-02 sshd[1059]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:11:00 web-01 sshd[1060]: Accepted publickey for devops from 10.0.0.30 port 40060 ssh2
+Jun 24 09:11:11 gw-01 sshd[1061]: Failed password for devops from 10.0.0.15 port 40061 ssh2
+Jun 24 09:11:22 app-01 sshd[1062]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:11:33 web-02 sshd[1063]: pam_unix(sshd:session): session opened for user backup by (uid=0)
+Jun 24 09:11:44 web-02 sshd[1064]: Accepted publickey for devops from 10.0.0.21 port 40064 ssh2
+Jun 24 09:11:55 web-01 sshd[1065]: Accepted publickey for devops from 10.0.0.43 port 40065 ssh2
+Jun 24 09:12:06 db-01 sshd[1066]: Accepted publickey for jdoe from 10.0.0.19 port 40066 ssh2
+Jun 24 09:12:17 gw-01 sshd[1067]: Failed password for asmith from 10.0.0.12 port 40067 ssh2
+Jun 24 09:12:28 gw-01 sshd[1068]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:12:39 web-01 sshd[1069]: Accepted publickey for devops from 10.0.0.48 port 40069 ssh2
+Jun 24 09:12:50 gw-01 sshd[1070]: Accepted publickey for mkim from 10.0.0.51 port 40070 ssh2
+Jun 24 09:13:01 app-01 sshd[1071]: Accepted publickey for asmith from 10.0.0.37 port 40071 ssh2
+Jun 24 09:13:12 db-01 sshd[1072]: Accepted publickey for devops from 10.0.0.42 port 40072 ssh2
+Jun 24 09:13:23 web-01 sshd[1073]: Failed password for jdoe from 10.0.0.49 port 40073 ssh2
+Jun 24 09:13:34 mail-01 sshd[1074]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:13:45 mail-01 sshd[1075]: Accepted publickey for asmith from 10.0.0.40 port 40075 ssh2
+Jun 24 09:13:56 web-01 sshd[1076]: Accepted publickey for asmith from 10.0.0.32 port 40076 ssh2
+Jun 24 09:14:07 web-01 sshd[1077]: Accepted publickey for devops from 10.0.0.42 port 40077 ssh2
+Jun 24 09:14:18 web-01 sshd[1078]: Accepted publickey for jdoe from 10.0.0.50 port 40078 ssh2
+Jun 24 09:14:29 gw-01 sshd[1079]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:14:40 web-01 sshd[1080]: Accepted publickey for jdoe from 10.0.0.58 port 40080 ssh2
+Jun 24 09:14:51 mail-01 sshd[1081]: Failed password for asmith from 10.0.0.11 port 40081 ssh2
+Jun 24 09:15:02 app-01 sshd[1082]: Accepted publickey for jdoe from 10.0.0.22 port 40082 ssh2
+Jun 24 09:15:13 mail-01 sshd[1083]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:15:24 gw-01 sshd[1084]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:15:35 app-01 sshd[1085]: Accepted publickey for mkim from 10.0.0.20 port 40085 ssh2
+Jun 24 09:15:46 app-01 sshd[1086]: Accepted publickey for mkim from 10.0.0.39 port 40086 ssh2
+Jun 24 09:15:57 app-01 sshd[1087]: Accepted publickey for devops from 10.0.0.23 port 40087 ssh2
+Jun 24 09:16:08 app-01 sshd[1088]: Accepted publickey for backup from 10.0.0.25 port 40088 ssh2
+Jun 24 09:16:19 web-01 sshd[1089]: Accepted publickey for asmith from 10.0.0.21 port 40089 ssh2
+Jun 24 09:16:30 gw-01 sshd[1090]: Accepted publickey for mkim from 10.0.0.53 port 40090 ssh2
+Jun 24 09:16:41 mail-01 sshd[1091]: Accepted publickey for asmith from 10.0.0.26 port 40091 ssh2
+Jun 24 09:16:52 app-01 sshd[1092]: Failed password for jdoe from 10.0.0.50 port 40092 ssh2
+Jun 24 09:17:03 mail-01 sshd[1093]: Accepted publickey for backup from 10.0.0.43 port 40093 ssh2
+Jun 24 09:17:14 web-01 sshd[1094]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:17:25 mail-01 sshd[1095]: Accepted publickey for mkim from 10.0.0.26 port 40095 ssh2
+Jun 24 09:17:36 db-01 sshd[1096]: Accepted publickey for backup from 10.0.0.19 port 40096 ssh2
+Jun 24 09:17:47 web-01 sshd[1097]: Accepted publickey for devops from 10.0.0.24 port 40097 ssh2
+Jun 24 09:17:58 gw-01 sshd[1098]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:18:09 db-01 sshd[1099]: Failed password for mkim from 10.0.0.50 port 40099 ssh2

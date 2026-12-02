@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Обзор – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Обзор</h2>
+<p class="text-secondary mb-4">
+    Сводка в реальном времени — события, тревоги и важность по всей телеметрии.
+</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Всего событий</h6>
+                <div class="h3 mb-0" id="stat-total-events">–</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Открытые тревоги</h6>
+                <div class="h3 mb-0" id="stat-open-alerts">–</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Событий за минуту</h6>
+                <div class="h3 mb-0" id="stat-last-minute">–</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">EPS (событий/сек)</h6>
+                <div class="h3 mb-0" id="stat-eps">–</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                Распределение по важности
+            </div>
+            <div class="card-body">
+                <canvas id="severityChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                Топ типов событий
+            </div>
+            <div class="card-body">
+                <canvas id="typeChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                Топ IP-источников (за 10 мин)
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-soc mb-0">
+                        <thead>
+                        <tr>
+                            <th>IP источника</th>
+                            <th>Событий</th>
+                        </tr>
+                        </thead>
+                        <tbody id="top-src-tbody">
+                        <tr>
+                            <td colspan="2" class="text-center text-secondary py-3">
+                                Пока нет данных.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                Последние события
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-soc mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Время</th>
+                            <th>Источник</th>
+                            <th>Хост</th>
+                            <th>Тип</th>
+                            <th>Важн.</th>
+                        </tr>
+                        </thead>
+                        <tbody id="latest-events-tbody">
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-3">
+                                Пока нет данных.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const SOC_PALETTE = {
+        low: '#37D67A',
+        med: '#F5B544',
+        high: '#FF5470',
+        accent: '#2BE5D0',
+        accent2: '#6E8BFF',
+        text: '#8A94A6',
+        grid: 'rgba(150, 178, 214, 0.06)',
+        surface: '#070A0F'
+    };
+
+    Chart.defaults.color = SOC_PALETTE.text;
+    Chart.defaults.font.family = "'IBM Plex Mono', ui-monospace, monospace";
+    Chart.defaults.font.size = 11;
+
+    const REFRESH_MS = 30000;
+    let severityChart = null;
+    let typeChart = null;
+
+    async function loadDashboardStats() {
+        try {
+            const resp = await fetch('/api/dashboard_stats');
+            if (!resp.ok) return;
+            const data = await resp.json();
+            updateStats(data);
+            updateSeverityChart(data);
+            updateTypeChart(data);
+            updateTopSrcTable(data);
+            updateLatestEventsTable(data);
+        } catch (e) {
+            console.error('Ошибка загрузки статистики', e);
+        }
+    }
+
+    function updateStats(data) {
+        document.getElementById('stat-total-events').innerText = data.total_events;
+        document.getElementById('stat-open-alerts').innerText = data.open_alerts;
+        document.getElementById('stat-last-minute').innerText = data.last_minute_events;
+        document.getElementById('stat-eps').innerText = data.eps.toFixed(2);
+    }
+
+    function updateSeverityChart(data) {
+        const ctx = document.getElementById('severityChart').getContext('2d');
+        const sev = data.severity || {low: 0, medium: 0, high: 0};
+        const chartData = {
+            labels: ['Низкая', 'Средняя', 'Высокая'],
+            datasets: [{
+                label: 'События',
+                data: [sev.low, sev.medium, sev.high],
+                backgroundColor: [SOC_PALETTE.low, SOC_PALETTE.med, SOC_PALETTE.high],
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 64
+            }]
+        };
+
+        if (severityChart) {
+            severityChart.data = chartData;
+            severityChart.update('none');
+            return;
+        }
+        severityChart = new Chart(ctx, {
+            type: 'bar',
+            data: chartData,
+            options: {
+                plugins: {legend: {display: false}, tooltip: {enabled: true}},
+                scales: {
+                    x: {ticks: {color: SOC_PALETTE.text}, grid: {display: false}},
+                    y: {ticks: {color: SOC_PALETTE.text, precision: 0}, grid: {color: SOC_PALETTE.grid}, border: {display: false}, beginAtZero: true}
+                }
+            }
+        });
+    }
+
+    function updateTypeChart(data) {
+        const ctx = document.getElementById('typeChart').getContext('2d');
+        const items = data.top_event_types || [];
+        const chartData = {
+            labels: items.map(x => x.event_type),
+            datasets: [{
+                label: 'События',
+                data: items.map(x => x.count),
+                backgroundColor: [SOC_PALETTE.accent, SOC_PALETTE.accent2, SOC_PALETTE.med, SOC_PALETTE.low, SOC_PALETTE.high],
+                borderColor: SOC_PALETTE.surface,
+                borderWidth: 3,
+                hoverOffset: 6
+            }]
+        };
+
+        if (typeChart) {
+            typeChart.data = chartData;
+            typeChart.update('none');
+            return;
+        }
+        typeChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: chartData,
+            options: {
+                cutout: '64%',
+                plugins: {
+                    legend: {position: 'bottom', labels: {color: SOC_PALETTE.text, usePointStyle: true, pointStyle: 'circle', padding: 16, boxWidth: 8}}
+                }
+            }
+        });
+    }
+
+    function updateTopSrcTable(data) {
+        const tbody = document.getElementById('top-src-tbody');
+        const items = data.top_src_ips || [];
+        if (items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" class="text-center text-secondary py-3">Пока нет данных.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map(row => `<tr><td>${row.src_ip}</td><td>${row.count}</td></tr>`).join('');
+    }
+
+    function updateLatestEventsTable(data) {
+        const tbody = document.getElementById('latest-events-tbody');
+        const items = data.latest_events || [];
+        if (items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-3">Пока нет данных.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map(e => {
+            const sev = e.severity || 1;
+            let label = 'Низк.', cls = 'badge-sev-low';
+            if (sev >= 7) { label = 'Крит.'; cls = 'badge-sev-high'; }
+            else if (sev >= 4) { label = 'Средн.'; cls = 'badge-sev-med'; }
+            const time = e.timestamp ? e.timestamp.replace('T', ' ').substring(0, 19) : '';
+            return `<tr><td>${e.id}</td><td>${time}</td><td>${e.source || ''}</td><td>${e.host || ''}</td><td>${e.event_type || ''}</td><td><span class="badge ${cls}">${label} (${sev})</span></td></tr>`;
+        }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDashboardStats();
+        setInterval(loadDashboardStats, REFRESH_MS);
+    });
+</script>
+{% endblock %}

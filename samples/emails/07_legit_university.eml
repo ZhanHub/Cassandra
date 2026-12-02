@@ -1,0 +1,15 @@
+Subject: =?utf-8?b?0KDQsNGB0L/QuNGB0LDQvdC40LUg0Y3QutC30LDQvNC10L3QvtCyINC9?=
+ =?utf-8?b?0LAg0LfQuNC80L3RjtGOINGB0LXRgdGB0LjRjg==?=
+From: =?utf-8?b?0JDQo9Ct0KE=?= <info@aues.kz>
+To: student@aues.kz
+Date: Tue, 01 Dec 2026 10:00:00 +0500
+Message-ID: <999223781105@phantom.sample>
+Authentication-Results: mx.aues.kz; spf=pass smtp.mailfrom=aues.kz; dkim=pass
+ header.d=aues.kz; dmarc=pass header.from=aues.kz
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+MIME-Version: 1.0
+
+0KPQstCw0LbQsNC10LzRi9C1INGB0YLRg9C00LXQvdGC0YshINCg0LDRgdC/0LjRgdCw0L3QuNC1
+INGN0LrQt9Cw0LzQtdC90L7QsiDQvtC/0YPQsdC70LjQutC+0LLQsNC90L4g0L3QsCDRgdCw0LnR
+gtC1OiBodHRwczovL2F1ZXMua3ovc3R1ZGVudHMvc2NoZWR1bGUK

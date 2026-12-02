@@ -1,0 +1,30 @@
+Subject: =?utf-8?b?0JLQsNGIINC30LDQutCw0Lcg0LTQvtGB0YLQsNCy0LvQtdC9?=
+From: Kaspi.kz <noreply@kaspi.kz>
+To: student@aues.kz
+Date: Tue, 01 Dec 2026 09:30:00 +0500
+Message-ID: <210853932447@phantom.sample>
+Authentication-Results: mx.aues.kz; spf=pass smtp.mailfrom=kaspi.kz; dkim=pass
+ header.d=kaspi.kz; dmarc=pass header.from=kaspi.kz
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============1917868799011821349=="
+
+--===============1917868799011821349==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+0JfQtNGA0LDQstGB0YLQstGD0LnRgtC1ISDQktCw0Ygg0LfQsNC60LDQtyDihJY0ODE1MTYyMzQy
+INC00L7RgdGC0LDQstC70LXQvSDQsiDQv9C+0YHRgtCw0LzQsNGCLiDQn9C+0LTRgNC+0LHQvdC1
+0LUg0LIg0L/RgNC40LvQvtC20LXQvdC40LggS2FzcGkua3ouCg==
+
+--===============1917868799011821349==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+MIME-Version: 1.0
+
+PHA+0JfQtNGA0LDQstGB0YLQstGD0LnRgtC1ISDQktCw0Ygg0LfQsNC60LDQtyDihJY0ODE1MTYy
+MzQyINC00L7RgdGC0LDQstC70LXQvSDQsiDQv9C+0YHRgtCw0LzQsNGCLjwvcD48cD48YSBocmVm
+PSJodHRwczovL2thc3BpLmt6L3Nob3Avb3JkZXJzIj7QnNC+0Lgg0LfQsNC60LDQt9GLPC9hPjwv
+cD4K
+
+--===============1917868799011821349==--

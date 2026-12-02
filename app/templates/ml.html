@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}ML-детектирование – Phantom{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">ML-детектирование</h2>
+<p class="text-secondary mb-4">
+    Ансамбль обнаружения аномалий без учителя — Isolation Forest, COPOD и ECOD по живой телеметрии.
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Ансамбль</h6>
+                <div class="h3 mb-0">
+                    {% if engine.trained %}
+                        <span class="text-success">Готов</span>
+                    {% else %}
+                        <span class="text-secondary">Не обучен</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Событий в обучении</h6>
+                <div class="h3 mb-0">{{ engine.n_samples }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Признаки</h6>
+                <div class="h3 mb-0">{{ engine.feature_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-soc h-100">
+            <div class="card-body">
+                <h6 class="text-secondary text-uppercase small mb-1">Чистота на норме</h6>
+                <div class="h3 mb-0">
+                    {% if engine.agreement is not none %}{{ (100 - engine.agreement * 100) | round(1) }}%{% else %}—{% endif %}
+                </div>
+                <div class="text-secondary" style="font-size:0.72rem;">ложных срабатываний на обучающей базе: {{ (engine.agreement * 100) | round(1) if engine.agreement is not none else '—' }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">Детекторы</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-soc table-hover mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th>Модель</th>
+                            <th>Версия</th>
+                            <th>Статус</th>
+                            <th>Метрика</th>
+                            <th>Обучен</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for m in models_info %}
+                            <tr>
+                                <td class="fw-semibold">{{ m.name }}</td>
+                                <td class="small">{{ m.version }}</td>
+                                <td>
+                                    {% if m.status == 'ready' %}
+                                        <span class="status-pill-closed">Готов</span>
+                                    {% else %}
+                                        <span class="status-pill-open">Не обучен</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">{{ m.metric }}</td>
+                                <td class="small">{{ m.last_train }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="card card-soc h-100">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">Разведка угроз</h5>
+            </div>
+            <div class="card-body">
+                {% if intel.ready %}
+                    <div class="d-flex align-items-baseline justify-content-between mb-3">
+                        <span class="text-secondary text-uppercase small">Загружено индикаторов</span>
+                        <span class="h3 mb-0">{{ intel.total_indicators }}</span>
+                    </div>
+                    {% for feed in intel.feeds %}
+                        <div class="d-flex justify-content-between align-items-center py-2"
+                             style="border-top: 1px solid rgba(150,178,214,0.08);">
+                            <div>
+                                <div class="fw-semibold">{{ feed.name }}</div>
+                                <div class="text-secondary small">обновлено {{ feed.fetched_at[:19] | replace("T", " ") }}</div>
+                            </div>
+                            <span class="badge badge-sev-low">{{ feed.count }}</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-secondary mb-0">Фиды разведки угроз ещё не загружены.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header">
+        <h5 class="mb-0">Недавние ML-аномалии</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark-soc table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Описание</th>
+                    <th>Важность</th>
+                    <th>Создано</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if recent_ml_alerts %}
+                    {% for a in recent_ml_alerts %}
+                        <tr>
+                            <td>{{ a.id }}</td>
+                            <td class="small">{{ a.description }}</td>
+                            <td>
+                                {% if a.severity >= 7 %}
+                                    <span class="badge badge-sev-high">Крит. ({{ a.severity }})</span>
+                                {% elif a.severity >= 4 %}
+                                    <span class="badge badge-sev-med">Средн. ({{ a.severity }})</span>
+                                {% else %}
+                                    <span class="badge badge-sev-low">Низк. ({{ a.severity }})</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ a.created_at }}</td>
+                            <td class="text-end">
+                                <a href="/alerts/{{ a.id }}" class="btn btn-sm btn-outline-light">Открыть</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">ML-аномалий пока не обнаружено.</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

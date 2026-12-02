@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Событие #{{ event.id }} – Phantom{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+    <a href="/events" class="btn btn-sm btn-outline-light me-3">
+        <i class="fa fa-arrow-left me-1"></i> К событиям
+    </a>
+    <div>
+        <h2 class="mb-1">Событие #{{ event.id }}</h2>
+        <div class="text-secondary small">
+            {{ event.timestamp }} • {{ event.event_type }}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-6">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">Сводка по событию</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">ID</dt>
+                    <dd class="col-sm-8">{{ event.id }}</dd>
+
+                    <dt class="col-sm-4">Время</dt>
+                    <dd class="col-sm-8">{{ event.timestamp }}</dd>
+
+                    <dt class="col-sm-4">Источник</dt>
+                    <dd class="col-sm-8">{{ event.source }}</dd>
+
+                    <dt class="col-sm-4">Хост</dt>
+                    <dd class="col-sm-8">{{ event.host }}</dd>
+
+                    <dt class="col-sm-4">Пользователь</dt>
+                    <dd class="col-sm-8">{{ event.user }}</dd>
+
+                    <dt class="col-sm-4">Src IP</dt>
+                    <dd class="col-sm-8">{{ event.src_ip or '-' }}</dd>
+
+                    <dt class="col-sm-4">Dst IP</dt>
+                    <dd class="col-sm-8">{{ event.dst_ip or '-' }}</dd>
+
+                    <dt class="col-sm-4">Тип</dt>
+                    <dd class="col-sm-8">{{ event.event_type }}</dd>
+
+                    <dt class="col-sm-4">Важность</dt>
+                    <dd class="col-sm-8">
+                        {% if event.severity >= 7 %}
+                            <span class="badge badge-sev-high">Крит. ({{ event.severity }})</span>
+                        {% elif event.severity >= 4 %}
+                            <span class="badge badge-sev-med">Средн. ({{ event.severity }})</span>
+                        {% else %}
+                            <span class="badge badge-sev-low">Низк. ({{ event.severity }})</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">Сырые данные</h5>
+            </div>
+            <div class="card-body">
+                <div class="code-box mb-3">{{ event.raw or '—' }}</div>
+
+                <h6 class="mb-2">Доп. поля (JSON)</h6>
+                <div class="code-box">
+                    <pre>{{ event.extra | tojson(indent=2) }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

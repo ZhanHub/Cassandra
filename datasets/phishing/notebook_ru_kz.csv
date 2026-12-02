@@ -1,0 +1,165 @@
+text,label,lang,source
+"Добрый день коллеги, завтра у нас встреча в 10:00.",0,ru,notebook_ru_kz_examples
+"Здравствуйте, отправляю вам отчёт за прошлую неделю.",0,ru,notebook_ru_kz_examples
+"Спасибо за информацию, ожидаю вашего ответа.",0,ru,notebook_ru_kz_examples
+Ваш заказ успешно доставлен.,0,ru,notebook_ru_kz_examples
+"Напоминаем, что собрание состоится завтра утром.",0,ru,notebook_ru_kz_examples
+"Коллеги, прикрепляю презентацию к письму.",0,ru,notebook_ru_kz_examples
+"Добрый вечер, прошу посмотреть документ.",0,ru,notebook_ru_kz_examples
+Расписание занятий обновлено.,0,ru,notebook_ru_kz_examples
+Сегодня хорошая погода и я пойду гулять.,0,ru,notebook_ru_kz_examples
+"Привет, как дела? Давно не виделись.",0,ru,notebook_ru_kz_examples
+"Добрый день, ваш чек сохранён в личном кабинете.",0,ru,notebook_ru_kz_examples
+"Благодарим за обращение, ваш запрос принят.",0,ru,notebook_ru_kz_examples
+Напоминаем о предстоящем вебинаре.,0,ru,notebook_ru_kz_examples
+"Пожалуйста, подтвердите участие во встрече.",0,ru,notebook_ru_kz_examples
+Ваш билет успешно оформлен.,0,ru,notebook_ru_kz_examples
+Ваш аккаунт будет заблокирован через 24 часа.,1,ru,notebook_ru_kz_examples
+Срочно подтвердите ваши данные и пароль.,1,ru,notebook_ru_kz_examples
+"Ваша карта временно ограничена, перейдите по ссылке.",1,ru,notebook_ru_kz_examples
+Введите код из SMS для восстановления доступа.,1,ru,notebook_ru_kz_examples
+Обнаружена подозрительная активность в вашем аккаунте.,1,ru,notebook_ru_kz_examples
+Для разблокировки аккаунта введите логин и пароль.,1,ru,notebook_ru_kz_examples
+Ваш банковский счёт будет заморожен.,1,ru,notebook_ru_kz_examples
+"Перейдите по ссылке, чтобы подтвердить личность.",1,ru,notebook_ru_kz_examples
+"Если вы не подтвердите данные, карта будет заблокирована.",1,ru,notebook_ru_kz_examples
+Служба безопасности требует срочной проверки аккаунта.,1,ru,notebook_ru_kz_examples
+"Вы выиграли бонус, введите данные карты для получения.",1,ru,notebook_ru_kz_examples
+"Ваш платеж отклонён, обновите данные карты.",1,ru,notebook_ru_kz_examples
+Подтвердите пароль для продолжения работы аккаунта.,1,ru,notebook_ru_kz_examples
+Ваш доступ временно приостановлен.,1,ru,notebook_ru_kz_examples
+Нажмите на ссылку для восстановления доступа.,1,ru,notebook_ru_kz_examples
+"Сәлем, ертең кездесеміз.",0,kz,notebook_ru_kz_examples
+"Қайырлы күн, ақпарат үшін рахмет.",0,kz,notebook_ru_kz_examples
+"Есеп дайын болды, қарап шығыңыз.",0,kz,notebook_ru_kz_examples
+Жиналыс ертең сағат 10:00-де болады.,0,kz,notebook_ru_kz_examples
+Тапсырысыңыз сәтті жеткізілді.,0,kz,notebook_ru_kz_examples
+"Құжатты қарап, пікіріңізді жіберіңіз.",0,kz,notebook_ru_kz_examples
+Бүгін ауа райы өте жақсы.,0,kz,notebook_ru_kz_examples
+Табиғат қандай әдемі.,0,kz,notebook_ru_kz_examples
+"Сәлем досым, қалай жағдай?",0,kz,notebook_ru_kz_examples
+Сабақ кестесі жаңартылды.,0,kz,notebook_ru_kz_examples
+Хабарламаңыз қабылданды.,0,kz,notebook_ru_kz_examples
+Ертеңгі кездесуге қатысуыңызды растаңыз.,0,kz,notebook_ru_kz_examples
+Сіздің тапсырысыңыз дайын.,0,kz,notebook_ru_kz_examples
+"Кеш жарық, құжатты жібердім.",0,kz,notebook_ru_kz_examples
+Жоба бойынша есепті қарап шығыңыз.,0,kz,notebook_ru_kz_examples
+Сіздің аккаунтыңыз бұғатталады.,1,kz,notebook_ru_kz_examples
+Құпиясөзді дереу растаңыз.,1,kz,notebook_ru_kz_examples
+"Картаңыз уақытша тоқтатылды, сілтеме бойынша өтіңіз.",1,kz,notebook_ru_kz_examples
+SMS кодты енгізіңіз.,1,kz,notebook_ru_kz_examples
+Аккаунтыңызда күдікті әрекет анықталды.,1,kz,notebook_ru_kz_examples
+Қолжетімділікті қалпына келтіру үшін құпиясөзді енгізіңіз.,1,kz,notebook_ru_kz_examples
+Банк шотыңыз бұғатталуы мүмкін.,1,kz,notebook_ru_kz_examples
+Жеке деректеріңізді растаңыз.,1,kz,notebook_ru_kz_examples
+"Егер деректерді растамасаңыз, картаңыз бұғатталады.",1,kz,notebook_ru_kz_examples
+Қауіпсіздік қызметі аккаунтыңызды тексеруді талап етеді.,1,kz,notebook_ru_kz_examples
+Сыйақы алу үшін карта деректерін енгізіңіз.,1,kz,notebook_ru_kz_examples
+"Төлем қабылданбады, карта деректерін жаңартыңыз.",1,kz,notebook_ru_kz_examples
+Аккаунт жұмысын жалғастыру үшін құпиясөзді растаңыз.,1,kz,notebook_ru_kz_examples
+Қолжетімділік уақытша тоқтатылды.,1,kz,notebook_ru_kz_examples
+Қалпына келтіру үшін сілтемені басыңыз.,1,kz,notebook_ru_kz_examples
+Добрый день коллеги,0,ru,notebook_manual_examples
+"Здравствуйте, завтра у нас встреча",0,ru,notebook_manual_examples
+Спасибо за информацию,0,ru,notebook_manual_examples
+Отправляю вам отчет,0,ru,notebook_manual_examples
+Хорошего дня,0,ru,notebook_manual_examples
+"Привет, как дела",0,ru,notebook_manual_examples
+Ваш заказ доставлен,0,ru,notebook_manual_examples
+Расписание обновлено,0,ru,notebook_manual_examples
+Документ прикреплен к письму,0,ru,notebook_manual_examples
+Напоминаем о встрече завтра,0,ru,notebook_manual_examples
+Ваш аккаунт будет заблокирован,1,ru,notebook_manual_examples
+Срочно подтвердите пароль,1,ru,notebook_manual_examples
+Введите код из SMS,1,ru,notebook_manual_examples
+Ваша карта заблокирована,1,ru,notebook_manual_examples
+Перейдите по ссылке для восстановления доступа,1,ru,notebook_manual_examples
+Подтвердите банковские данные,1,ru,notebook_manual_examples
+Обнаружена подозрительная активность,1,ru,notebook_manual_examples
+Ваш платеж отклонен обновите карту,1,ru,notebook_manual_examples
+Служба безопасности требует проверки,1,ru,notebook_manual_examples
+Введите логин и пароль для продолжения,1,ru,notebook_manual_examples
+Сәлем қалай жағдай,0,kz,notebook_manual_examples
+Қайырлы күн,0,kz,notebook_manual_examples
+Ақпарат үшін рахмет,0,kz,notebook_manual_examples
+Ертең кездесеміз,0,kz,notebook_manual_examples
+Есепті жібердім,0,kz,notebook_manual_examples
+Табиғат қандай әдемі,0,kz,notebook_manual_examples
+Бүгін ауа райы жақсы,0,kz,notebook_manual_examples
+Құжатты қарап шығыңыз,0,kz,notebook_manual_examples
+Сабақ кестесі жаңартылды,0,kz,notebook_manual_examples
+Жоба бойынша есеп дайын,0,kz,notebook_manual_examples
+Сіздің аккаунтыңыз бұғатталады,1,kz,notebook_manual_examples
+Құпиясөзді дереу растаңыз,1,kz,notebook_manual_examples
+SMS кодты енгізіңіз,1,kz,notebook_manual_examples
+Картаңыз уақытша тоқтатылды,1,kz,notebook_manual_examples
+Сілтеме бойынша өтіңіз,1,kz,notebook_manual_examples
+Жеке деректеріңізді растаңыз,1,kz,notebook_manual_examples
+Аккаунтыңызда күдікті әрекет анықталды,1,kz,notebook_manual_examples
+Төлем қабылданбады карта деректерін жаңартыңыз,1,kz,notebook_manual_examples
+Қауіпсіздік қызметі тексеруді талап етеді,1,kz,notebook_manual_examples
+Қолжетімділікті қалпына келтіру үшін құпиясөзді енгізіңіз,1,kz,notebook_manual_examples
+Ваш пароль был успешно изменен,0,ru,notebook_hard_examples
+Вы вошли в аккаунт с нового устройства,0,ru,notebook_hard_examples
+Ваш платеж успешно выполнен,0,ru,notebook_hard_examples
+Ваш код подтверждения 123456,0,ru,notebook_hard_examples
+Ваш аккаунт создан успешно,0,ru,notebook_hard_examples
+Операция по карте выполнена,0,ru,notebook_hard_examples
+Ваш баланс обновлен,0,ru,notebook_hard_examples
+Настройки безопасности изменены,0,ru,notebook_hard_examples
+Ваш заказ оплачен,0,ru,notebook_hard_examples
+Привет брат как дела,0,ru,notebook_hard_examples
+хей родной қалай жағдай,0,kz,notebook_hard_examples
+салам брат қалайсың,0,kz,notebook_hard_examples
+досым не істеп жатырсың,0,kz,notebook_hard_examples
+Құпиясөз сәтті өзгертілді,0,kz,notebook_hard_examples
+Аккаунтыңыз сәтті құрылды,0,kz,notebook_hard_examples
+Төлеміңіз орындалды,0,kz,notebook_hard_examples
+Растау коды жіберілді,0,kz,notebook_hard_examples
+Карта бойынша операция орындалды,0,kz,notebook_hard_examples
+Құрылғыңыз бұғатталады сілтемеге өтіңіз,1,kz,notebook_hard_examples
+Телефоныңыз вирус жұқтырды дереу тазалаңыз,1,kz,notebook_hard_examples
+Аккаунтыңыз жабылады пароль енгізіңіз,1,kz,notebook_hard_examples
+Ваше устройство заблокировано нажмите ссылку,1,ru,notebook_hard_examples
+Телефон заражен вирусом скачайте защиту,1,ru,notebook_hard_examples
+Аккаунт будет удален подтвердите пароль,1,ru,notebook_hard_examples
+"Почта Казахстана:
+Ваша посылка прибыла на склад, но не может быть доставлена из-за неверной или неполной информации об адресе доставки.
+Пожалуйста, подтвердите свой правильный адрес по ссылке ниже, в противном случае посылка будет возвращена через 24 часа.
+
+qazpost.kz-posge.live/I
+
+Ответьте 1, затем закройте текстовое сообщение и откройте его снова, чтобы активировать ссылку, или скопируйте ссылку в Safari и откройте ее.
+
+Мы отправим товар повторно в течение одного дня после подтверждения адреса.",1,ru,notebook_real_phishing_examples
+"От: support-security@fake-bank-alerts.ru
+Тема: СРОЧНО!!! ваш аккаунт будет удалён!!!
+Здравствуйте пользователь!
+Ваш аккаунт заблокирован.
+Перейдите по ссылке срочно чтобы восстановить: http://fake-login.ru/verify
+Иначе все данные будут потеряны.",1,ru,notebook_real_phishing_examples
+"От: lottery-winner@totally-not-real-prize.com
+Тема: Вы выиграли 1 000 000 рублей!!!
+Поздравляем!
+Вы стали победителем случайной лотереи.
+Чтобы получить деньги, отправьте пароль от аккаунта и номер карты на этот email.",1,ru,notebook_real_phishing_examples
+"От: delivery-service@fake-post-warning.xyz
+Тема: Ваша посылка задержана
+Ваша посылка не может быть доставлена.
+Оплатите пошлину по ссылке: http://delivery-fake-site.com/pay
+Без оплаты посылка будет уничтожена в течение 2 часов.",1,ru,notebook_real_phishing_examples
+Ваш одноразовый код подтверждения: 458921. Никому не сообщайте этот код.,0,ru,notebook_v5_hard_clean_examples
+Ваш код подтверждения отправлен. Никому не передавайте код.,0,ru,notebook_v5_hard_clean_examples
+"Ваш пароль был изменен. Если это были не вы, обратитесь в поддержку.",0,ru,notebook_v5_hard_clean_examples
+Вы успешно вошли в мобильное приложение.,0,ru,notebook_v5_hard_clean_examples
+Ваш перевод успешно выполнен.,0,ru,notebook_v5_hard_clean_examples
+Операция по карте успешно выполнена.,0,ru,notebook_v5_hard_clean_examples
+Растау коды жіберілді. Кодты ешкімге айтпаңыз.,0,kz,notebook_v5_hard_clean_examples
+Құпиясөз сәтті өзгертілді.,0,kz,notebook_v5_hard_clean_examples
+Сіз мобильді қосымшаға сәтті кірдіңіз.,0,kz,notebook_v5_hard_clean_examples
+Төлем сәтті орындалды.,0,kz,notebook_v5_hard_clean_examples
+Үлкен жеңілдік! Біздің дүкенде барлық киімдерге 50% жеңілдік.,0,kz,notebook_v5_hard_clean_examples
+Бүгін барлық тауарларға жеңілдік бар. Толығырақ сайттан қараңыз.,0,kz,notebook_v5_hard_clean_examples
+Buy cheap watches online. Best price and fast delivery. Limited offer.,0,en,notebook_v5_hard_clean_examples
+Big sale today. 50 percent discount on clothes and shoes.,0,en,notebook_v5_hard_clean_examples
+Special offer from our store. Free delivery this week.,0,en,notebook_v5_hard_clean_examples

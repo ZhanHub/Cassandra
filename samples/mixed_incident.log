@@ -1,0 +1,106 @@
+Jun 24 09:00:00 gw-01 sshd[1000]: Accepted publickey for jdoe from 10.0.0.54 port 40000 ssh2
+Jun 24 09:00:11 app-01 sshd[1001]: Accepted publickey for jdoe from 10.0.0.52 port 40001 ssh2
+Jun 24 09:00:22 app-01 sshd[1002]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:00:33 web-01 nginx[5003]: 10.0.0.51 GET / HTTP/1.1 200
+Jun 24 09:00:44 web-02 sshd[1004]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:00:55 web-02 sshd[1005]: pam_unix(sshd:session): session opened for user devops by (uid=0)
+Jun 24 09:01:06 mail-01 sudo[2006]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:01:17 mail-01 sshd[1007]: Accepted publickey for backup from 10.0.0.24 port 40007 ssh2
+Jun 24 09:01:28 web-02 nginx[5008]: 10.0.0.35 GET /favicon.ico HTTP/1.1 200
+Jun 24 09:01:39 web-01 nginx[5009]: 10.0.0.37 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:01:50 db-01 sshd[1010]: Accepted publickey for asmith from 10.0.0.37 port 40010 ssh2
+Jun 24 09:02:01 db-01 sudo[2011]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:02:12 mail-01 sshd[1012]: Failed password for devops from 10.0.0.50 port 40012 ssh2
+Jun 24 09:02:23 gw-01 sshd[1013]: Failed password for mkim from 10.0.0.48 port 40013 ssh2
+Jun 24 09:02:34 web-02 nginx[5014]: 10.0.0.57 GET /dashboard HTTP/1.1 200
+Jun 24 09:02:45 web-02 sudo[2015]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:02:56 web-02 sudo[2016]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:03:07 web-02 nginx[5017]: 10.0.0.59 GET /blog/2026/news HTTP/1.1 200
+Jun 24 09:03:18 web-02 nginx[5018]: 10.0.0.25 GET /dashboard HTTP/1.1 200
+Jun 24 09:03:29 web-01 nginx[5019]: 10.0.0.35 GET / HTTP/1.1 200
+Jun 24 09:03:40 web-02 nginx[5020]: 10.0.0.50 GET /blog/2026/news HTTP/1.1 200
+Jun 24 09:03:51 web-01 sudo[2021]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:04:02 mail-01 sudo[2022]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:04:13 app-01 sudo[2023]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:04:24 web-02 sshd[1024]: Accepted publickey for devops from 10.0.0.53 port 40024 ssh2
+Jun 24 09:04:35 app-01 sshd[1025]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:04:46 gw-01 sudo[2026]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:04:57 gw-01 sudo[2027]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:05:08 web-02 nginx[5028]: 10.0.0.58 GET /api/health HTTP/1.1 200
+Jun 24 09:05:19 web-02 sshd[1029]: Accepted publickey for jdoe from 10.0.0.54 port 40029 ssh2
+Jun 24 09:05:30 web-01 sshd[1030]: Failed password for mkim from 10.0.0.38 port 40030 ssh2
+Jun 24 09:05:41 web-02 nginx[5031]: 10.0.0.15 GET /static/logo.png HTTP/1.1 200
+Jun 24 09:05:52 web-02 sshd[1032]: Accepted publickey for backup from 10.0.0.30 port 40032 ssh2
+Jun 24 09:06:03 gw-01 sudo[2033]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:06:14 web-02 sshd[1034]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:06:25 web-01 nginx[5035]: 10.0.0.16 POST /api/products?category=spa HTTP/1.1 200
+Jun 24 09:06:36 web-01 nginx[5036]: 10.0.0.19 GET /api/users/me HTTP/1.1 200
+Jun 24 09:06:47 web-01 sudo[2037]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:06:58 web-01 sudo[2038]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:07:09 web-02 sshd[1039]: Accepted publickey for asmith from 10.0.0.34 port 40039 ssh2
+Jun 24 09:07:20 web-01 sudo[2040]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:07:31 db-01 sudo[2041]: mkim : TTY=pts/0 ; PWD=/home/mkim ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:07:42 gw-01 sudo[2042]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:07:53 web-02 sudo[2043]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:08:04 web-02 nginx[5044]: 10.0.0.51 GET /index.html HTTP/1.1 200
+Jun 24 09:08:15 web-01 nginx[5045]: 10.0.0.57 GET /favicon.ico HTTP/1.1 200
+Jun 24 09:08:26 web-02 sshd[1046]: Accepted publickey for backup from 10.0.0.45 port 40046 ssh2
+Jun 24 09:08:37 web-01 nginx[5047]: 10.0.0.33 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:08:48 web-01 sshd[1048]: Accepted publickey for jdoe from 10.0.0.54 port 40048 ssh2
+Jun 24 09:08:59 web-02 nginx[5049]: 10.0.0.20 GET /static/logo.png HTTP/1.1 200
+Jun 24 10:50:00 web-01 sshd[8500]: Failed password for admin from 188.166.41.7 port 54000 ssh2
+Jun 24 10:50:11 web-02 sshd[8501]: Failed password for admin from 188.166.41.7 port 54001 ssh2
+Jun 24 10:50:22 db-01 sshd[8502]: Failed password for admin from 188.166.41.7 port 54002 ssh2
+Jun 24 10:50:33 mail-01 sshd[8503]: Failed password for admin from 188.166.41.7 port 54003 ssh2
+Jun 24 10:50:44 app-01 sshd[8504]: Failed password for admin from 188.166.41.7 port 54004 ssh2
+Jun 24 10:50:55 gw-01 sshd[8505]: Failed password for admin from 188.166.41.7 port 54005 ssh2
+Jun 24 10:51:06 web-01 sshd[8506]: Failed password for admin from 188.166.41.7 port 54006 ssh2
+Jun 24 10:51:17 web-02 sshd[8507]: Failed password for admin from 188.166.41.7 port 54007 ssh2
+Jun 24 10:51:28 db-01 sshd[8508]: Failed password for admin from 188.166.41.7 port 54008 ssh2
+Jun 24 10:51:39 mail-01 sshd[8509]: Failed password for admin from 188.166.41.7 port 54009 ssh2
+Jun 24 10:51:50 app-01 sshd[8510]: Failed password for admin from 188.166.41.7 port 54010 ssh2
+Jun 24 10:52:01 gw-01 sshd[8511]: Failed password for admin from 188.166.41.7 port 54011 ssh2
+Jun 24 10:52:45 web-01 sshd[8599]: Accepted password for admin from 188.166.41.7 port 54099 ssh2
+Jun 24 10:52:56 web-01 nginx[8600]: 188.166.41.7 GET /wp-admin/?p=1 UNION SELECT 1,2,3 FROM wp_users HTTP/1.1 200
+{"source": "netwatch", "host": "web-01", "src_ip": "10.0.0.50", "dst_ip": "45.137.21.9", "event_type": "network_connection", "raw": "nc -> 45.137.21.9:4444", "extra": {"process": "nc", "remote_port": "4444"}}
+Jun 24 10:53:40 web-01 sudo[8700]: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 user=www-data
+Jun 24 09:09:10 web-02 nginx[5050]: 10.0.0.56 GET /api/orders?page=2 HTTP/1.1 200
+Jun 24 09:09:21 gw-01 sudo[2051]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:09:32 web-02 sudo[2052]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:09:43 gw-01 sshd[1053]: Accepted publickey for devops from 10.0.0.19 port 40053 ssh2
+Jun 24 09:09:54 web-01 nginx[5054]: 10.0.0.14 POST /api/health HTTP/1.1 200
+Jun 24 09:10:05 db-01 sudo[2055]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/du -sh /var
+Jun 24 09:10:16 web-01 sshd[1056]: pam_unix(sshd:session): session opened for user asmith by (uid=0)
+Jun 24 09:10:27 gw-01 sudo[2057]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/htop
+Jun 24 09:10:38 web-02 sshd[1058]: Accepted publickey for mkim from 10.0.0.34 port 40058 ssh2
+Jun 24 09:10:49 web-01 nginx[5059]: 10.0.0.33 GET /static/app.css HTTP/1.1 200
+Jun 24 09:11:00 web-01 nginx[5060]: 10.0.0.32 POST /favicon.ico HTTP/1.1 200
+Jun 24 09:11:11 gw-01 sshd[1061]: Accepted publickey for mkim from 10.0.0.40 port 40061 ssh2
+Jun 24 09:11:22 web-02 nginx[5062]: 10.0.0.20 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:11:33 app-01 sudo[2063]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:11:44 web-02 nginx[5064]: 10.0.0.56 POST /index.html HTTP/1.1 200
+Jun 24 09:11:55 app-01 sshd[1065]: Accepted publickey for jdoe from 10.0.0.58 port 40065 ssh2
+Jun 24 09:12:06 app-01 sshd[1066]: pam_unix(sshd:session): session opened for user mkim by (uid=0)
+Jun 24 09:12:17 app-01 sshd[1067]: Accepted publickey for mkim from 10.0.0.56 port 40067 ssh2
+Jun 24 09:12:28 web-02 nginx[5068]: 10.0.0.35 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:12:39 web-02 nginx[5069]: 10.0.0.48 GET /dashboard HTTP/1.1 200
+Jun 24 09:12:50 web-02 sudo[2070]: asmith : TTY=pts/0 ; PWD=/home/asmith ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:13:01 web-02 sudo[2071]: backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:13:12 mail-01 sshd[1072]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jun 24 09:13:23 mail-01 sudo[2073]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/apt update
+Jun 24 09:13:34 web-02 sshd[1074]: Accepted publickey for jdoe from 10.0.0.13 port 40074 ssh2
+Jun 24 09:13:45 web-01 nginx[5075]: 10.0.0.38 GET /api/orders?page=2 HTTP/1.1 200
+Jun 24 09:13:56 web-01 nginx[5076]: 10.0.0.16 GET /blog/2026/news HTTP/1.1 200
+Jun 24 09:14:07 web-02 nginx[5077]: 10.0.0.52 GET /blog/2026/news HTTP/1.1 200
+Jun 24 09:14:18 db-01 sudo[2078]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Jun 24 09:14:29 web-01 nginx[5079]: 151.101.1.140 GET /static/app.css HTTP/1.1 200
+Jun 24 09:14:40 web-02 nginx[5080]: 10.0.0.23 GET /api/products?category=spa HTTP/1.1 200
+Jun 24 09:14:51 web-02 nginx[5081]: 10.0.0.53 GET / HTTP/1.1 200
+Jun 24 09:15:02 web-01 sudo[2082]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:15:13 gw-01 sshd[1083]: Failed password for devops from 10.0.0.31 port 40083 ssh2
+Jun 24 09:15:24 app-01 sshd[1084]: Accepted publickey for backup from 10.0.0.24 port 40084 ssh2
+Jun 24 09:15:35 mail-01 sshd[1085]: Accepted publickey for asmith from 10.0.0.43 port 40085 ssh2
+Jun 24 09:15:46 gw-01 sudo[2086]: jdoe : TTY=pts/0 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/docker ps
+Jun 24 09:15:57 web-01 nginx[5087]: 10.0.0.22 GET /favicon.ico HTTP/1.1 200
+Jun 24 09:16:08 gw-01 sudo[2088]: devops : TTY=pts/0 ; PWD=/home/devops ; USER=root ; COMMAND=/usr/sbin/service postgresql status
+Jun 24 09:16:19 gw-01 sshd[1089]: Accepted publickey for mkim from 10.0.0.35 port 40089 ssh2
