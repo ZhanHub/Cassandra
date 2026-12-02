@@ -1,0 +1,172 @@
+{
+  "weights": {
+    "links: Домен в зоне, популярной у мошенников": 18.7,
+    "links: Домен на национальном алфавите": 14.1,
+    "links: Символ @ в адресе ссылки": 36.2,
+    "links: Слишком много поддоменов": 8.1,
+    "links: Сокращённая ссылка": 30.9,
+    "links: Ссылка ведёт на IP-адрес вместо домена": 29.5,
+    "links: Ссылка ведёт на страницу входа или подтверждения": 15.0,
+    "links: Ссылка на бесплатный хостинг или форму": 18.9,
+    "links: Ссылка на сайт-двойник": 65.4,
+    "links: Страница входа без шифрования (http)": 10.7,
+    "links: Текст ссылки не совпадает с реальным адресом": 23.4,
+    "sender: Адрес возврата (Return-Path) с другого домена": 20.1,
+    "sender: В адресе отправителя смешаны алфавиты": 40.7,
+    "sender: Домен отправителя в зоне, популярной у мошенников": 18.6,
+    "sender: Домен отправителя — двойник известной организации": 52.9,
+    "sender: Имя отправителя не совпадает с адресом": 45.6,
+    "sender: Ответ уйдёт на другой адрес (Reply-To)": 43.9,
+    "sender: Проверка DKIM не пройдена": 25.2,
+    "sender: Проверка DMARC не пройдена": 44.8,
+    "sender: Проверка SPF не пройдена": 23.9,
+    "text: В письме номер телефона для связи": 4.2,
+    "text: В тексте номер банковской карты": 8.7,
+    "text: Давление срочностью": 9.0,
+    "text: Классическая схема «служба безопасности банка»": 25.9,
+    "text: Лёгкий заработок или «инвестиции»": 22.3,
+    "text: Обещание денег или выигрыша": 0.0,
+    "text: Призыв перейти по ссылке или открыть файл": 4.6,
+    "text: Просят код, пароль или данные карты": 19.8,
+    "text: Просят позвонить или написать в мессенджер": 15.6,
+    "text: Угроза блокировкой или штрафом": 10.6
+  },
+  "ml_bins": [
+    [
+      0.5,
+      43.2
+    ],
+    [
+      0.6,
+      50.7
+    ],
+    [
+      0.7,
+      71.8
+    ],
+    [
+      0.8,
+      95.0
+    ],
+    [
+      0.9,
+      95.0
+    ]
+  ],
+  "ml_bins_auth": [
+    [
+      0.5,
+      16.9
+    ],
+    [
+      0.6,
+      25.5
+    ],
+    [
+      0.7,
+      41.1
+    ],
+    [
+      0.8,
+      41.1
+    ],
+    [
+      0.9,
+      54.9
+    ]
+  ],
+  "learned_at": "2026-12-02T11:41:36+00:00",
+  "letters": {
+    "learn_normal": 309,
+    "learn_phish": 1397,
+    "test_normal": 491,
+    "test_phish": 600,
+    "normal_senders": 52
+  },
+  "test_before": {
+    "name": "before (hand-picked)",
+    "normal_n": 491,
+    "normal_flagged": 116,
+    "normal_flagged_rate": 0.2363,
+    "normal_phishing": 20,
+    "phish_n": 600,
+    "phish_caught": 574,
+    "phish_caught_rate": 0.9567,
+    "phish_as_phishing": 350,
+    "normal_verdicts": {
+      "safe": 375,
+      "suspicious": 96,
+      "phishing": 20,
+      "malware": 0
+    },
+    "phish_verdicts": {
+      "safe": 26,
+      "suspicious": 224,
+      "phishing": 349,
+      "malware": 1
+    }
+  },
+  "test_after": {
+    "name": "after (learned)",
+    "normal_n": 491,
+    "normal_flagged": 46,
+    "normal_flagged_rate": 0.0937,
+    "normal_phishing": 2,
+    "phish_n": 600,
+    "phish_caught": 573,
+    "phish_caught_rate": 0.955,
+    "phish_as_phishing": 471,
+    "normal_verdicts": {
+      "safe": 445,
+      "suspicious": 44,
+      "phishing": 2,
+      "malware": 0
+    },
+    "phish_verdicts": {
+      "safe": 27,
+      "suspicious": 102,
+      "phishing": 470,
+      "malware": 1
+    }
+  },
+  "ml_auth_letters_learn": {
+    "normal": 89,
+    "phish": 193
+  },
+  "guards_before": {
+    "demo": {
+      "01_legit_kaspi.eml": "safe 0",
+      "02_phish_kaspi_link.eml": "phishing 100",
+      "03_phish_egov_html_attachment.eml": "phishing 100",
+      "04_invoice_macro_and_exe.eml": "malware 98",
+      "05_password_archive.eml": "malware 91",
+      "06_call_center_scam_kk_ru.eml": "phishing 97",
+      "07_legit_university.eml": "safe 0",
+      "08_suspicious_promo.eml": "suspicious 46"
+    },
+    "ru_kz": {
+      "phish_n": 40,
+      "phish_caught": 35,
+      "normal_n": 40,
+      "normal_flagged": 0
+    }
+  },
+  "guards_after": {
+    "demo": {
+      "01_legit_kaspi.eml": "safe 0",
+      "02_phish_kaspi_link.eml": "phishing 100",
+      "03_phish_egov_html_attachment.eml": "phishing 100",
+      "04_invoice_macro_and_exe.eml": "malware 99",
+      "05_password_archive.eml": "malware 92",
+      "06_call_center_scam_kk_ru.eml": "phishing 99",
+      "07_legit_university.eml": "safe 0",
+      "08_suspicious_promo.eml": "suspicious 41"
+    },
+    "ru_kz": {
+      "phish_n": 40,
+      "phish_caught": 35,
+      "normal_n": 40,
+      "normal_flagged": 0
+    }
+  }
+}

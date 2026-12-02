@@ -10,6 +10,7 @@ from ..db import get_db
 from .evidence import LAYERS
 from .message import Message, from_eml, from_form
 from .model import classifier
+from . import learned_weights
 from .scanner import analyze
 from .siem import store_check
 
@@ -40,6 +41,7 @@ def _context(request: Request, **extra) -> dict:
     ctx = {
         "request": request,
         "metrics": classifier.metrics(),
+        "learned": learned_weights.learned.info(),
         "model_installed": classifier.installed,
         "model_available": classifier.available,
         "samples": _samples(),

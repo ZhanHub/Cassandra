@@ -19,6 +19,7 @@ from . import text as text_layer
 from .evidence import VERDICTS, Evidence, combine
 from .message import Message, from_form
 from .model import classifier
+from . import learned_weights as learned
 
 
 
@@ -69,9 +70,15 @@ def analyze(message: Message) -> dict:
     links_official = bool(link_infos) and all(u.get("official") for u in link_infos)
     if ml_ev and not other_positive and links_official:
         ml_ev[0].weight = round(ml_ev[0].weight * 0.5)
+        ml_ev[0].tags.append("halved")
         ml_ev[0].detail += (" Вес снижен: все ссылки ведут на официальные домены или на домен "
                             "подтверждённого отправителя, других признаков нет.")
+    if ml_ev and trusted:
+        # sender authenticated (DMARC pass, not free mail, not a look-alike):
+        # calibrate.py learns a separate ML weight for this case
+        ml_ev[0].tags.append("auth_sender")
     evidence += ml_ev
+    learned.apply(evidence, ml)
 
     if message.source == "form":
         evidence.append(Evidence("sender", "Проверка без заголовков письма", 0,

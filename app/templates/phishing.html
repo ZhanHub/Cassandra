@@ -96,6 +96,17 @@
                         (фишинг/вредонос — {{ (pot.recall_phishing_or_malware * 100) | round(1) }}%).
                     </div>
                 {% endif %}
+                {% if learned and learned.test_after %}
+                    {% set b = learned.test_before %}{% set a = learned.test_after %}
+                    <div class="small mb-2">
+                        <b>Веса проверок выучены на реальной почте</b>
+                        ({{ learned.letters.learn_normal }} обычных + {{ learned.letters.learn_phish }} фишинговых писем).
+                        На отложенных письмах: ложные тревоги {{ (b.normal_flagged_rate * 100) | round(1) }}% →
+                        <b>{{ (a.normal_flagged_rate * 100) | round(1) }}%</b>,
+                        фишинг пойман {{ (b.phish_caught_rate * 100) | round(1) }}% →
+                        <b>{{ (a.phish_caught_rate * 100) | round(1) }}%</b>.
+                    </div>
+                {% endif %}
                 <div class="text-secondary small">FPR — доля обычных писем, ошибочно названных фишингом.</div>
             </div>
         </div>

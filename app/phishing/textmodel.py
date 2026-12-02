@@ -31,31 +31,50 @@ def normalize(text: str) -> str:
     return _SPACE.sub(" ", text).strip()[:3000]
 
 
+WORD_VECTORIZER_PARAMS = dict(analyzer="word", ngram_range=(1, 2), n_features=2 ** 18,
+                              alternate_sign=False, norm=None, lowercase=False,
+                              token_pattern=r"(?u)\b\w\w+\b")
+
+
 def make_vectorizer():
     from sklearn.feature_extraction.text import HashingVectorizer
     return HashingVectorizer(**VECTORIZER_PARAMS)
 
 
+def make_word_vectorizer():
+    from sklearn.feature_extraction.text import HashingVectorizer
+    return HashingVectorizer(**WORD_VECTORIZER_PARAMS)
+
+
 class TextModel:
-    def __init__(self):
+    def __init__(self, model_dir: str | None = None):
         self.ready = False
         self.config: dict = {}
         self._vec = None
+        self._wvec = None
+        weights = os.path.join(model_dir, "tfidf_lr.npz") if model_dir else WEIGHTS
+        config = os.path.join(model_dir, "config.json") if model_dir else CONFIG
         try:
-            data = np.load(WEIGHTS)
+            data = np.load(weights)
             self.coef = data["coef"].astype(np.float32)
             self.intercept = float(data["intercept"][0])
             self.idf = data["idf"].astype(np.float32)
-            with open(CONFIG, "r", encoding="utf-8") as fh:
+            with open(config, "r", encoding="utf-8") as fh:
                 self.config = json.load(fh)
             self._vec = make_vectorizer()
+            if self.config.get("word_ngrams"):
+                self._wvec = make_word_vectorizer()
             self.ready = True
         except Exception:
             self.ready = False
 
     def proba(self, texts: list[str]) -> np.ndarray:
         from sklearn.preprocessing import normalize as l2
-        X = self._vec.transform([normalize(t) for t in texts])
+        norm = [normalize(t) for t in texts]
+        X = self._vec.transform(norm)
+        if self._wvec is not None:
+            from scipy.sparse import hstack
+            X = hstack([X, self._wvec.transform(norm)]).tocsr()
         X.data = np.log(X.data) + 1.0  # sublinear tf, same as TfidfTransformer
         X = l2(X.multiply(self.idf).tocsr())
         z = X @ self.coef + self.intercept

@@ -140,7 +140,51 @@ def load_base(path: str = BASE_CORPUS):
     return train_x, train_y, test_x, test_y, sources
 
 
-def load_eml_dir(folder: str, limit: int = 0, seed: int = 42):
+def recipient_words(msg, raw: bytes = b"", extra=()) -> set:
+    """Words that identify the RECIPIENT (own address / name). Phishing Pot replaces
+    every recipient with "phishing@pot", our Inbox is full of our own name: if they
+    stay in the text the model learns "my name = safe, the word phishing = bad"."""
+    import re
+    from email.utils import getaddresses
+    words = set(w.lower() for w in extra if len(w) >= 3)
+    raw_to = ""
+    if raw:
+        from email.parser import BytesHeaderParser
+        from email.policy import default as default_policy
+        try:
+            raw_to = str(BytesHeaderParser(policy=default_policy).parsebytes(raw).get("To", "") or "")
+        except Exception:
+            raw_to = ""
+    for addr in list(msg.to or []):
+        local = addr.split("@", 1)[0]
+        if len(local) >= 3:
+            words.add(local.lower())
+    for name, _ in getaddresses([raw_to]) if raw_to else []:
+        for part in re.split(r"[\s,.]+", name):
+            if len(part) >= 3:
+                words.add(part.lower())
+    return words
+
+
+def mask_recipient(text: str, words) -> str:
+    import re
+    text = re.sub(r"(?i)[\w.+-]*@pot\b", " recipientname ", text)  # Phishing Pot placeholder
+    for w in sorted(words, key=len, reverse=True):
+        text = re.sub(r"(?i)(?<!\w)" + re.escape(w) + r"(?!\w)", " recipientname ", text)
+    return text
+
+
+def own_mailbox_words() -> set:
+    """Local parts of the mailboxes connected in Phantom (data/mail/accounts.json)."""
+    try:
+        from .imap_sync import AccountStore
+        from .mailbox import MAIL_DIR
+        return {a["email"].split("@", 1)[0].lower() for a in AccountStore(MAIL_DIR).all()}
+    except Exception:
+        return set()
+
+
+def load_eml_dir(folder: str, limit: int = 0, seed: int = 42, extra_words=()):
     """Read .eml files -> list of dicts {text, group, name}. text is exactly what
     the engine gives the model (subject + visible body)."""
     import random
@@ -154,10 +198,11 @@ def load_eml_dir(folder: str, limit: int = 0, seed: int = 42):
     for i, name in enumerate(names, 1):
         try:
             with open(os.path.join(folder, name), "rb") as fh:
-                msg = from_eml(fh.read())
+                raw = fh.read()
+            msg = from_eml(raw)
         except Exception:
             continue
-        text = msg.visible_text
+        text = mask_recipient(msg.visible_text, recipient_words(msg, raw, extra_words))
         if len(text.strip()) < 20:
             continue
         domain = (msg.from_addr or "").rsplit("@", 1)[-1].lower()
@@ -230,8 +275,15 @@ def engine_eval(legit: list, phish: list, limit_phish: int = 600) -> dict:
 
 
 def train_modern(args):
+    """v2: masked recipient names, char + word features, fixed threshold 0.5
+    (calibrate.py decides how much to trust each ML score), and the new model
+    replaces the old one only if it is better on held-out letters."""
+    from scipy.sparse import hstack
     from sklearn.feature_extraction.text import TfidfTransformer
     from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+
+    from .textmodel import TextModel, make_word_vectorizer
 
     print("Loading data")
     base_x, base_y, tw_x, tw_y, base_sources = load_base(args.base)
@@ -242,84 +294,121 @@ def train_modern(args):
     test_x, test_y, test_lang = load_local("ru_kz_test.csv")
     print(f"  RU/KZ train        {len(gen_x) + len(nb_x):6d}  (hand-written test {len(test_x)})")
 
-    legit, phish = [], []
-    if args.eml_legit:
-        print(f"  reading normal letters: {args.eml_legit}")
-        legit = load_eml_dir(args.eml_legit)
-        for it in legit:
-            it["path"] = os.path.join(args.eml_legit, it["name"])
-        print(f"  normal letters (your Inbox) {len(legit):6d}, senders: {len({i['group'] for i in legit})}")
-    if args.eml_phish:
-        print(f"  reading phishing letters: {args.eml_phish}")
-        phish = load_eml_dir(args.eml_phish, limit=args.phish_limit)
-        for it in phish:
-            it["path"] = os.path.join(args.eml_phish, it["name"])
-            it["group"] = it["name"]  # Phishing Pot: random split
-        print(f"  phishing letters (Phishing Pot) {len(phish):6d}")
-    if len(legit) < 100:
-        print("\nНужно хотя бы 100 нормальных писем (--eml-legit). Сначала: python -m app.phishing.export_mailbox --count 800")
-        sys.exit(1)
-    if len(phish) < 100:
-        print("\nНужно хотя бы 100 фишинговых писем (--eml-phish, папка Phishing Pot).")
+    words = own_mailbox_words() | {w.strip().lower() for w in args.mask_words.split(",") if len(w.strip()) >= 3}
+    print(f"  masking {len(words)} own words (address / name) + Phishing Pot placeholders")
+    print(f"  reading normal letters: {args.eml_legit}")
+    legit = load_eml_dir(args.eml_legit, extra_words=words)
+    print(f"  normal letters {len(legit)}, senders: {len({i['group'] for i in legit})}")
+    print(f"  reading phishing letters: {args.eml_phish}")
+    phish = load_eml_dir(args.eml_phish, limit=args.phish_limit, extra_words=words)
+    for it in phish:
+        it["group"] = it["name"]
+    print(f"  phishing letters {len(phish)}")
+    if len(legit) < 100 or len(phish) < 100:
+        print("\nНужно хотя бы по 100 писем каждого вида.")
         sys.exit(1)
 
-    lg_tr, lg_tu, lg_te = split_by_group(legit, seed=args.seed)
-    ph_tr, ph_tu, ph_te = split_by_group(phish, seed=args.seed)
-    print(f"  split normal  : train {len(lg_tr)} / tune {len(lg_tu)} / test {len(lg_te)}")
-    print(f"  split phishing: train {len(ph_tr)} / tune {len(ph_tu)} / test {len(ph_te)}")
+    lg_tr, _, lg_te = split_by_group(legit, seed=args.seed, parts=(0.7, 0.0))
+    ph_tr, _, ph_te = split_by_group(phish, seed=args.seed, parts=(0.7, 0.0))
+    print(f"  split normal  : train {len(lg_tr)} / test {len(lg_te)} (by sender)")
+    print(f"  split phishing: train {len(ph_tr)} / test {len(ph_te)}")
 
     train_x = base_x + gen_x + nb_x + [i["text"] for i in lg_tr] + [i["text"] for i in ph_tr]
     train_y = np.array(base_y + gen_y + nb_y + [0] * len(lg_tr) + [1] * len(ph_tr))
     weights = np.array([1.0] * len(base_x) + [RU_KZ_WEIGHT] * (len(gen_x) + len(nb_x))
                        + [args.legit_weight] * len(lg_tr) + [1.0] * len(ph_tr))
 
-    print(f"Vectorizing {len(train_x)} texts")
-    vec = make_vectorizer()
+    print(f"Vectorizing {len(train_x)} texts (characters + words)")
+    norm_x = [normalize(t) for t in train_x]
     tfidf = TfidfTransformer(sublinear_tf=True)
-    X = tfidf.fit_transform(vec.transform([normalize(t) for t in train_x]))
+    X = tfidf.fit_transform(hstack([make_vectorizer().transform(norm_x),
+                                    make_word_vectorizer().transform(norm_x)]).tocsr())
     print("Training logistic regression")
     clf = LogisticRegression(C=args.C, class_weight="balanced", max_iter=3000, solver="liblinear")
     clf.fit(X, train_y, sample_weight=weights)
 
-    backup = MODEL_DIR + "_backup"
-    if os.path.exists(WEIGHTS) and not os.path.exists(backup):
-        import shutil
-        shutil.copytree(MODEL_DIR, backup)
-        print(f"  previous model saved to {backup} (to roll back: copy it back over model_data)")
-    os.makedirs(MODEL_DIR, exist_ok=True)
-    np.savez_compressed(WEIGHTS, coef=clf.coef_[0].astype(np.float32),
-                        intercept=clf.intercept_.astype(np.float32), idf=tfidf.idf_.astype(np.float32))
-    from .textmodel import TextModel
-    with open(CONFIG, "w", encoding="utf-8") as fh:
-        json.dump({"threshold": 0.5}, fh)
-    model = TextModel()
-
-    print("Choosing threshold on the tune part")
-    threshold, tune_info = choose_threshold(model.proba([i["text"] for i in lg_tu]),
-                                            model.proba([i["text"] for i in ph_tu]), args.max_fpr)
-    print(f"  threshold = {threshold}  (tune: false alarms {tune_info['tune_fpr']:.1%}, recall {tune_info['tune_recall']:.1%})")
-
-    report = {}
+    # --- compare with the model that is installed now, on the SAME held-out letters
+    old = TextModel()
     te_x = [i["text"] for i in lg_te] + [i["text"] for i in ph_te]
-    te_y = [0] * len(lg_te) + [1] * len(ph_te)
-    report["modern_eml_test"] = metrics(te_y, model.proba(te_x), threshold)
-    report["modern_eml_test"]["note"] = "ваша почта (по доменам отправителей) + Phishing Pot, не участвовали в обучении"
-    if tw_x:
-        report["english_twente_external"] = metrics(tw_y, model.proba(tw_x), threshold)
-    if test_x:
-        p = model.proba(test_x)
-        report["ru_kz_handwritten"] = metrics(test_y, p, threshold)
-        for lang in sorted(set(test_lang)):
-            idx = [i for i, l in enumerate(test_lang) if l == lang]
-            report[f"ru_kz_handwritten_{lang}"] = metrics([test_y[i] for i in idx], p[idx], threshold)
+    te_y = np.array([0] * len(lg_te) + [1] * len(ph_te))
 
-    headline = report["modern_eml_test"]
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="phantom_model_")
+    new_cfg = {"threshold": 0.5, "word_ngrams": True}
+    np.savez_compressed(os.path.join(tmp, "tfidf_lr.npz"), coef=clf.coef_[0].astype(np.float32),
+                        intercept=clf.intercept_.astype(np.float32), idf=tfidf.idf_.astype(np.float32))
+    with open(os.path.join(tmp, "config.json"), "w", encoding="utf-8") as fh:
+        json.dump(new_cfg, fh)
+    new = TextModel(model_dir=tmp)
+
+    def evaluate(model, name):
+        out = {}
+        p = model.proba(te_x)
+        out["modern_eml_test"] = metrics(te_y, p, 0.5)
+        out["modern_eml_test"]["auc"] = round(float(roc_auc_score(te_y, p)), 4)
+        out["modern_eml_test"]["note"] = "ваша почта (новые для модели отправители) + Phishing Pot"
+        pl = p[:len(lg_te)]
+        out["modern_eml_test"]["normal_ge_0_8"] = round(float((pl >= 0.8).mean()), 4)
+        if tw_x:
+            out["english_twente_external"] = metrics(tw_y, model.proba(tw_x), 0.5)
+        if test_x:
+            pr = model.proba(test_x)
+            out["ru_kz_handwritten"] = metrics(test_y, pr, 0.5)
+            for lang in sorted(set(test_lang)):
+                idx = [i for i, l in enumerate(test_lang) if l == lang]
+                out[f"ru_kz_handwritten_{lang}"] = metrics([test_y[i] for i in idx], pr[idx], 0.5)
+        return out
+
+    print("Evaluating OLD and NEW model on the same held-out letters")
+    old_rep = evaluate(old, "old") if old.ready else {}
+    new_rep = evaluate(new, "new")
+
+    def line(rep, key):
+        m = rep.get(key)
+        if not m:
+            return "-"
+        extra = f" auc={m['auc']:.3f} normal>=0.8={m['normal_ge_0_8']:.1%}" if "auc" in m else ""
+        return f"acc={m['accuracy']:.3f} rec={m['recall']:.3f} fpr={m['false_positive_rate']:.3f}{extra}"
+
+    better = True
+    reasons = []
+    if old_rep:
+        o, n = old_rep["modern_eml_test"], new_rep["modern_eml_test"]
+        if n["auc"] < o["auc"]:
+            better = False
+            reasons.append("AUC на отложенных письмах ниже")
+        ok, nk = old_rep.get("ru_kz_handwritten"), new_rep.get("ru_kz_handwritten")
+        if ok and nk and nk["recall"] < ok["recall"] - 0.05:
+            better = False
+            reasons.append("на рус/қаз тесте ловит заметно меньше фишинга")
+    save = better or args.force
+
+    print("\n================ ИТОГ ОБУЧЕНИЯ v2 (пришли этот блок) ================")
+    for key in ("modern_eml_test", "english_twente_external", "ru_kz_handwritten",
+                "ru_kz_handwritten_ru", "ru_kz_handwritten_kz"):
+        print(f"  {key:26s} OLD {line(old_rep, key)}")
+        print(f"  {'':26s} NEW {line(new_rep, key)}")
+    print(f"  normal letters: train {len(lg_tr)} / test {len(lg_te)}, senders {len({i['group'] for i in legit})}")
+
+    if not save:
+        print("  РЕЗУЛЬТАТ: новая модель НЕ лучше (" + "; ".join(reasons) + "). Старая модель оставлена.")
+        print("=====================================================================")
+        return
+
+    backup = MODEL_DIR + "_backup"
+    import shutil
+    if os.path.exists(WEIGHTS):
+        if os.path.exists(backup):
+            shutil.rmtree(backup)
+        shutil.copytree(MODEL_DIR, backup)
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    shutil.copy(os.path.join(tmp, "tfidf_lr.npz"), WEIGHTS)
     config = {
-        "model": "char n-gram TF-IDF + logistic regression",
+        "model": "char + word n-gram TF-IDF + logistic regression",
         "version": datetime.now(timezone.utc).strftime("%Y%m%d-%H%M"),
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "threshold": threshold,
-        "threshold_selection": {"max_fpr": args.max_fpr, **tune_info},
+        "threshold": 0.5,
+        "word_ngrams": True,
         "vectorizer": {k: (list(v) if isinstance(v, tuple) else v) for k, v in VECTORIZER_PARAMS.items()},
         "C": args.C,
         "ru_kz_sample_weight": RU_KZ_WEIGHT,
@@ -327,35 +416,17 @@ def train_modern(args):
         "training_samples": {"english_base": len(base_x), "ru_kz": len(gen_x) + len(nb_x),
                              "your_inbox": len(lg_tr), "phishing_pot": len(ph_tr)},
         "english_sources": base_sources,
-        "evaluation": report,
-        "accuracy": headline.get("accuracy"),
-        "recall": headline.get("recall"),
-        "f1": headline.get("f1"),
-        "false_positive_rate": headline.get("false_positive_rate"),
+        "evaluation": new_rep,
+        "evaluation_previous_model": old_rep,
         "headline_test": "modern_eml_test",
+        **{k: new_rep["modern_eml_test"].get(k) for k in ("accuracy", "recall", "f1", "false_positive_rate")},
     }
     with open(CONFIG, "w", encoding="utf-8") as fh:
         json.dump(config, fh, ensure_ascii=False, indent=2)
-
-    print("\nChecking the whole engine (rules + new model) on test letters")
-    engine = engine_eval(lg_te, ph_te)
-    config["evaluation"]["engine_test"] = engine
-    with open(CONFIG, "w", encoding="utf-8") as fh:
-        json.dump(config, fh, ensure_ascii=False, indent=2)
-
-    print("\n================ ИТОГ (пришли эти строки) ================")
-    for name, m in report.items():
-        if "accuracy" not in m:
-            continue
-        print(f"  {name:30s} n={m['n']:5d} acc={m['accuracy']:.3f} rec={m['recall']:.3f} "
-              f"fpr={m['false_positive_rate']:.3f}")
-    lg, ph = engine["legit"], engine["phish"]
-    print(f"  ENGINE normal mail : {lg['flagged']}/{lg['n']} помечено ({lg['flagged_rate']:.1%}), "
-          f"из них фишинг/вирус: {lg['phishing_or_malware']}  {lg['verdicts']}")
-    print(f"  ENGINE phishing    : {ph['flagged']}/{ph['n']} поймано ({ph['flagged_rate']:.1%})  {ph['verdicts']}")
-    print(f"  threshold={threshold}")
-    print("===========================================================")
-    print(f"Saved model to {MODEL_DIR}. Перезапустите Phantom (run.bat), затем «Перепроверить все письма».")
+    print("  РЕЗУЛЬТАТ: новая модель сохранена" + (" (--force)" if not better else "")
+          + f". Старая — в {backup}.")
+    print("=====================================================================")
+    print("Дальше обязательно: python -m app.phishing.calibrate ... (веса под новую модель), затем run.bat.")
 
 
 def main():
@@ -370,6 +441,9 @@ def main():
     parser.add_argument("--legit-weight", type=float, default=3.0, help="sample weight of your normal letters")
     parser.add_argument("--max-fpr", type=float, default=0.02, help="allowed false alarms on normal mail (tune part)")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--mask-words", default="",
+                        help="your name etc., comma separated: removed from the training texts (e.g. \"Жансен,Zhansen\")")
+    parser.add_argument("--force", action="store_true", help="save the new model even if it is not better")
     args = parser.parse_args()
     if args.eml_legit or args.eml_phish:
         return train_modern(args)
