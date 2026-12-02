@@ -1,13 +1,8 @@
 {
   "model": "char n-gram TF-IDF + logistic regression",
-  "version": "20261202-1101",
-  "trained_at": "2026-12-02T11:01:22+00:00",
-  "threshold": 0.96,
-  "threshold_selection": {
-    "max_fpr": 0.02,
-    "tune_fpr": 0.0187,
-    "tune_recall": 0.7865
-  },
+  "version": "20261130-1653",
+  "trained_at": "2026-11-30T16:53:54+00:00",
+  "threshold": 0.5,
   "vectorizer": {
     "analyzer": "char_wb",
     "ngram_range": [
@@ -21,121 +16,148 @@
   },
   "C": 4.0,
   "ru_kz_sample_weight": 12.0,
-  "legit_eml_weight": 3.0,
   "training_samples": {
-    "english_base": 24233,
-    "ru_kz": 1215,
-    "your_inbox": 491,
-    "phishing_pot": 3595
+    "english": 26451,
+    "ru_kz_generated": 1072,
+    "ru_kz_notebook": 143
   },
   "english_sources": {
-    "Nazario_5": 3065,
-    "Nigerian_Fraud": 2500,
-    "SpamAssasin": 5809,
+    "Nazario (phishing)": 3065,
+    "Nigerian fraud": 3331,
+    "SpamAssassin": 5809,
     "Ling": 2859,
-    "CEAS_08": 4000,
-    "Enron": 6000
+    "CEAS-08": 9000,
+    "Enron": 9000
   },
   "evaluation": {
-    "modern_eml_test": {
-      "n": 1346,
-      "accuracy": 0.7979,
-      "precision": 0.9947,
-      "recall": 0.7769,
-      "f1": 0.8724,
-      "false_positive_rate": 0.0336,
+    "english_holdout": {
+      "n": 6613,
+      "accuracy": 0.9835,
+      "precision": 0.9831,
+      "recall": 0.9834,
+      "f1": 0.9833,
+      "false_positive_rate": 0.0164,
       "confusion": {
-        "tp": 930,
-        "fp": 5,
-        "tn": 144,
-        "fn": 267
-      },
-      "note": "ваша почта (по доменам отправителей) + Phishing Pot, не участвовали в обучении"
+        "tp": 3207,
+        "fp": 55,
+        "tn": 3297,
+        "fn": 54
+      }
     },
     "english_twente_external": {
       "n": 2000,
-      "accuracy": 0.7365,
-      "precision": 0.7596,
-      "recall": 0.692,
-      "f1": 0.7242,
-      "false_positive_rate": 0.219,
+      "accuracy": 0.7875,
+      "precision": 0.7394,
+      "recall": 0.888,
+      "f1": 0.8069,
+      "false_positive_rate": 0.313,
       "confusion": {
-        "tp": 692,
-        "fp": 219,
-        "tn": 781,
-        "fn": 308
+        "tp": 888,
+        "fp": 313,
+        "tn": 687,
+        "fn": 112
       }
     },
     "ru_kz_handwritten": {
       "n": 80,
-      "accuracy": 0.5875,
+      "accuracy": 0.9375,
       "precision": 1.0,
-      "recall": 0.175,
-      "f1": 0.2979,
+      "recall": 0.875,
+      "f1": 0.9333,
       "false_positive_rate": 0.0,
       "confusion": {
-        "tp": 7,
+        "tp": 35,
         "fp": 0,
         "tn": 40,
-        "fn": 33
+        "fn": 5
       }
     },
     "ru_kz_handwritten_kz": {
       "n": 38,
-      "accuracy": 0.6053,
+      "accuracy": 0.9474,
       "precision": 1.0,
-      "recall": 0.1667,
-      "f1": 0.2857,
+      "recall": 0.8889,
+      "f1": 0.9412,
       "false_positive_rate": 0.0,
       "confusion": {
-        "tp": 3,
+        "tp": 16,
         "fp": 0,
         "tn": 20,
-        "fn": 15
+        "fn": 2
       }
     },
     "ru_kz_handwritten_ru": {
       "n": 42,
-      "accuracy": 0.5714,
+      "accuracy": 0.9286,
       "precision": 1.0,
-      "recall": 0.1818,
-      "f1": 0.3077,
+      "recall": 0.8636,
+      "f1": 0.9268,
       "false_positive_rate": 0.0,
       "confusion": {
-        "tp": 4,
+        "tp": 19,
         "fp": 0,
         "tn": 20,
-        "fn": 18
+        "fn": 3
       }
     },
-    "engine_test": {
-      "legit": {
-        "n": 149,
-        "verdicts": {
-          "safe": 121,
-          "suspicious": 21,
-          "phishing": 7
-        },
-        "flagged": 28,
-        "flagged_rate": 0.1879,
-        "phishing_or_malware": 7
+    "phishing_pot_engine": {
+      "n": 1997,
+      "errors": 3,
+      "verdicts": {
+        "phishing": 1251,
+        "suspicious": 674,
+        "safe": 71,
+        "malware": 1
       },
-      "phish": {
-        "n": 600,
-        "verdicts": {
-          "phishing": 347,
-          "suspicious": 177,
-          "safe": 76
-        },
-        "flagged": 524,
-        "flagged_rate": 0.8733,
-        "phishing_or_malware": 347
-      }
+      "recall": 0.9644,
+      "recall_phishing_or_malware": 0.6269,
+      "top_evidence": [
+        [
+          "ML-модель считает письмо фишингом",
+          1855
+        ],
+        [
+          "Проверка SPF не пройдена",
+          464
+        ],
+        [
+          "Ответ уйдёт на другой адрес (Reply-To)",
+          403
+        ],
+        [
+          "Просят код, пароль или данные карты",
+          401
+        ],
+        [
+          "Адрес возврата (Return-Path) с другого домена",
+          398
+        ],
+        [
+          "Домен отправителя — двойник известной организации",
+          359
+        ],
+        [
+          "Призыв перейти по ссылке или открыть файл",
+          347
+        ],
+        [
+          "Давление срочностью",
+          314
+        ],
+        [
+          "Проверка DMARC не пройдена",
+          214
+        ],
+        [
+          "Сокращённая ссылка",
+          176
+        ]
+      ],
+      "seconds_per_letter": 0.0988
     }
   },
-  "accuracy": 0.7979,
-  "recall": 0.7769,
-  "f1": 0.8724,
-  "false_positive_rate": 0.0336,
-  "headline_test": "modern_eml_test"
+  "accuracy": 0.9375,
+  "recall": 0.875,
+  "f1": 0.9333,
+  "headline_test": "ru_kz_handwritten"
 }
