@@ -28,7 +28,7 @@ from .evidence import PHISHING_FROM, SUSPICIOUS_FROM
 from .message import from_eml, from_form
 from .scanner import analyze
 
-ML_BOUNDS = [0.5, 0.6, 0.7, 0.8, 0.9]
+ML_BOUNDS = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99]
 MIN_COUNT = 5
 SAMPLES_DIR = os.path.join("samples", "emails")
 RU_KZ_TEST = os.path.join("datasets", "phishing", "ru_kz_test.csv")
@@ -209,6 +209,32 @@ def guards() -> dict:
     return out
 
 
+def text_model_holdout(args):
+    """Letters the TEXT MODEL never saw. train.py splits normal letters by sender
+    (70/30) and Phishing Pot letters at random with seed 42; repeat exactly that
+    split and keep only its test part, so the ML scores here are honest."""
+    from .textmodel import TextModel
+    from .train import load_eml_dir, own_mailbox_words, split_by_group
+    cfg = TextModel().config
+    if not cfg.get("word_ngrams"):  # old model: it never saw these letters
+        return _files(args.eml_legit, args.legit_limit), _files(args.eml_phish, args.phish_limit)
+    print("Finding the letters the text model did NOT see in training (same split as train.py)...")
+    words = own_mailbox_words() | {w.strip().lower() for w in args.mask_words.split(",") if len(w.strip()) >= 3}
+    legit = load_eml_dir(args.eml_legit, extra_words=words)
+    _, _, lg_te = split_by_group(legit, seed=42, parts=(0.7, 0.0))
+    phish = load_eml_dir(args.eml_phish, limit=int(cfg.get("phish_limit", 6000)), extra_words=words)
+    for it in phish:
+        it["group"] = it["name"]
+    _, _, ph_te = split_by_group(phish, seed=42, parts=(0.7, 0.0))
+    ph_names = [i["name"] for i in ph_te]
+    random.Random(7).shuffle(ph_names)
+    ph_names = ph_names[:args.phish_limit]
+    print(f"  unseen by the model: {len(lg_te)} normal ({len({i['group'] for i in lg_te})} senders), "
+          f"{len(ph_te)} phishing (using {len(ph_names)})")
+    return ([os.path.join(args.eml_legit, i["name"]) for i in lg_te],
+            [os.path.join(args.eml_phish, n) for n in ph_names])
+
+
 def main():
     from scipy.optimize import minimize
 
@@ -220,23 +246,31 @@ def main():
     ap.add_argument("--test-share", type=float, default=0.3)
     ap.add_argument("--lam", type=float, default=3.0, help="pull towards hand-picked weights")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--mask-words", default="", help="the same --mask-words that were given to train")
+    ap.add_argument("--all-letters", action="store_true",
+                    help="use all letters, also those the text model was trained on (numbers too optimistic)")
     args = ap.parse_args()
 
     learned_weights.learned.disabled = True  # measure the hand-picked weights
     print("Guards with the CURRENT weights...")
     guards_before = guards()
-    print("Running the engine on normal letters...")
-    legit = collect(_files(args.eml_legit, args.legit_limit), 0, "normal")
-    print("Running the engine on phishing letters...")
-    phish = collect(_files(args.eml_phish, args.phish_limit), 1, "phish")
-    if len(legit) < 100 or len(phish) < 100:
-        print("Нужно хотя бы по 100 писем каждого вида.")
+    legit_paths = _files(args.eml_legit, args.legit_limit)
+    phish_paths = _files(args.eml_phish, args.phish_limit)
+    if not args.all_letters:
+        legit_paths, phish_paths = text_model_holdout(args)
+    print(f"Running the engine on {len(legit_paths)} normal letters...")
+    legit = collect(legit_paths, 0, "normal")
+    print(f"Running the engine on {len(phish_paths)} phishing letters...")
+    phish = collect(phish_paths, 1, "phish")
+    if len(legit) < 60 or len(phish) < 100:
+        print("Мало писем для калибровки (нужно хотя бы 60 обычных и 100 фишинговых).")
         sys.exit(1)
 
     lg_tr, lg_te = split(legit, args.test_share, args.seed)
     ph_tr, ph_te = split(phish, args.test_share, args.seed)
     train, test = lg_tr + ph_tr, lg_te + ph_te
-    print(f"  learn: {len(lg_tr)} normal + {len(ph_tr)} phishing; test: {len(lg_te)} normal + {len(ph_te)} phishing")
+    print(f"  learn: {len(lg_tr)} normal + {len(ph_tr)} phishing; test: {len(lg_te)} normal "
+          f"({len({r['group'] for r in lg_te})} senders) + {len(ph_te)} phishing")
 
     counts, defaults = {}, {}
     for r in train:
@@ -247,7 +281,8 @@ def main():
                   if c >= MIN_COUNT and not k.startswith(tuple(f"{l}:" for l in learned_weights.FIXED_LAYERS)))
     default_w = {k: float(np.median(defaults[k])) / 100 for k in keys}
     # hand-picked ML weight curve: 20 + 40*(score-0.5)/0.5 at the middle of each bin
-    mids = [min(0.95, b + 0.05) for b in ML_BOUNDS]
+    nxt = ML_BOUNDS[1:] + [1.0]
+    mids = [(b + n) / 2 for b, n in zip(ML_BOUNDS, nxt)]
     ml_default = [(20 + 40 * (m - 0.5) / 0.5) / 100 for m in mids]
 
     prior = np.array([default_w[k] for k in keys] + ml_default + ml_default)
@@ -293,6 +328,8 @@ def main():
         json.dump(data, fh, ensure_ascii=False, indent=2)
 
     print("\n================ ИТОГ КАЛИБРОВКИ (пришли весь блок) ================")
+    print("letters: " + ("ALL (text model saw some of them)" if args.all_letters else "only letters the text model never saw")
+          + f"; test senders: {len({r['group'] for r in lg_te})}")
     for s in (before, after):
         print(f"{s['name']:22s} normal: {s['normal_flagged']}/{s['normal_n']} помечено "
               f"({s['normal_flagged_rate']:.1%}, фишинг {s['normal_phishing']}) | "

@@ -413,6 +413,8 @@ def train_modern(args):
         "C": args.C,
         "ru_kz_sample_weight": RU_KZ_WEIGHT,
         "legit_eml_weight": args.legit_weight,
+        "phish_limit": args.phish_limit,
+        "split": {"seed": args.seed, "train_share": 0.7, "by": "sender domain"},
         "training_samples": {"english_base": len(base_x), "ru_kz": len(gen_x) + len(nb_x),
                              "your_inbox": len(lg_tr), "phishing_pot": len(ph_tr)},
         "english_sources": base_sources,
