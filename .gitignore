@@ -6,10 +6,17 @@ __pycache__/
 .env
 
 phantom.db
-data/
+data/*
+!data/demo_targets/
 app/ml/*.joblib
 
 plan.md
 fishing.md
-phishing_ai_model/
+phishing_ai_model/*.npy
+phishing_ai_model/__pycache__/
 app/phishing/model_data_backup/
+
+datasets/*
+!datasets/phishing/
+*.joblib.bak-*
+reports/*.md

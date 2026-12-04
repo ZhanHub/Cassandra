@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Блокировки – Cassandra{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ t('Блокировки IP') }}</h2>
+<p class="text-secondary mb-2">
+    {{ t('Режим:') }} <strong>{% if mode == 'enforce' %}автоблокировка{% elif mode == 'suggest' %}только предложения (решает аналитик){% else %}выключено{% endif %}</strong>.
+    Автоматически блокируются только детекты высокой уверенности; ML-аномалии адреса не блокируют.
+</p>
+<p class="text-secondary small mb-4">Никогда не блокируются: частные и служебные сети, публичные DNS и диапазоны Cloudflare, адреса собственных агентов, белый список <code>PHANTOM_BLOCK_ALLOWLIST</code>. Срок растёт при повторах: 15 мин → 1 ч → 24 ч → 7 дней. Агенты с флагом <code>--enforce-blocks</code> применяют список на своём firewall.</p>
+
+{% if error %}<div class="alert alert-danger py-2 px-3 mb-3">{{ error }}</div>{% endif %}
+
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header"><h5 class="mb-0">{{ t('Заблокировать вручную') }}</h5></div>
+    <div class="card-body">
+        <form method="post" action="/blocks" class="d-flex flex-wrap gap-2">
+            <input name="ip" class="form-control" style="max-width:220px" placeholder="203.0.113.10" required maxlength="45">
+            <input name="reason" class="form-control" style="max-width:420px" placeholder="Причина" maxlength="500">
+            <button class="btn btn-outline-danger"><i class="fa fa-ban me-1"></i> {{ t('Заблокировать на 24 ч') }}</button>
+        </form>
+    </div>
+</div>
+
+{% macro block_table(rows, kind) %}
+<div class="table-responsive">
+<table class="table table-dark-soc table-hover mb-0 align-middle">
+    <thead><tr><th>IP</th><th>{{ t('Причина') }}</th><th>{{ t('Источник') }}</th><th>{% if kind == 'history' %}Снята{% else %}До{% endif %}</th><th></th></tr></thead>
+    <tbody>
+    {% for b in rows %}
+    <tr>
+        <td><code>{{ b.ip }}</code>{% if b.level and b.level > 1 %} <span class="badge badge-sev-med">повтор ×{{ b.level }}</span>{% endif %}</td>
+        <td class="small">{{ b.reason }}{% if b.alert_id %} · <a href="/alerts/{{ b.alert_id }}">тревога #{{ b.alert_id }}</a>{% endif %}</td>
+        <td class="small">{{ 'вручную' if b.source == 'manual' else 'авто' }}</td>
+        <td class="small">{% if kind == 'history' %}{{ b.lifted_at | almaty }} ({{ b.lifted_by }}){% elif kind == 'active' %}{{ b.expires_at | almaty }}{% else %}{{ b.created_at | almaty }}{% endif %}</td>
+        <td class="text-end">
+            {% if kind == 'active' %}
+            <form method="post" action="/blocks/{{ b.id }}/lift"><button class="btn btn-sm btn-outline-light">{{ t('Снять') }}</button></form>
+            {% elif kind == 'suggested' %}
+            <form method="post" action="/blocks" class="d-inline"><input type="hidden" name="ip" value="{{ b.ip }}"><input type="hidden" name="reason" value="{{ b.reason }}"><input type="hidden" name="alert_id" value="{{ b.alert_id or 0 }}"><button class="btn btn-sm btn-outline-danger">{{ t('Подтвердить') }}</button></form>
+            <form method="post" action="/blocks/{{ b.id }}/lift" class="d-inline"><button class="btn btn-sm btn-outline-light">{{ t('Отклонить') }}</button></form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center text-secondary py-3">{{ t('Пусто.') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endmacro %}
+
+<div class="card card-soc mb-4"><div class="card-header card-soc-header"><span>{{ t('Активные блокировки') }}</span></div><div class="card-body p-0">{{ block_table(active, 'active') }}</div></div>
+<div class="card card-soc mb-4"><div class="card-header card-soc-header"><span>{{ t('Предложены системой') }}</span></div><div class="card-body p-0">{{ block_table(suggested, 'suggested') }}</div></div>
+<div class="card card-soc"><div class="card-header card-soc-header"><span>{{ t('История') }}</span></div><div class="card-body p-0">{{ block_table(history, 'history') }}</div></div>
+{% endblock %}

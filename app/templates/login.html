@@ -1,37 +1,40 @@
 {% extends "base.html" %}
 
-{% block title %}Вход – Phantom{% endblock %}
+{% block title %}{{ t('Вход') }} – Cassandra{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-wrap { min-height: calc(100vh - 64px); display: grid; place-items: center; }
+    .login-card { width: min(380px, 100%); }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .login-brand .logo { color: #C7D0FF; }
+    .login-brand b { display: block; font-size: 1.2rem; font-weight: 600; color: #F3F5FA; line-height: 1.2; }
+    .login-brand span { color: var(--muted); font-size: 0.8rem; }
+    .login-card .card-body { padding: 28px; }
+    .login-error { background: rgba(240, 97, 109, 0.1); border: 1px solid rgba(240, 97, 109, 0.35); color: #FFB3B9; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; font-size: 0.82rem; }
+    .login-card .form-control { padding: 9px 12px; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-center align-items-center" style="min-height: 82vh;">
-    <div class="card card-soc" style="max-width: 400px; width: 100%;">
-        <div class="card-body p-4">
-            <div class="text-center mb-4">
-                <span class="brand-mark d-inline-grid mb-3" style="width:46px;height:46px;font-size:1.2rem;">
-                    <i class="fa fa-ghost"></i>
-                </span>
-                <h4 class="mb-1" style="letter-spacing:0.14em;text-transform:uppercase;font-family:var(--mono);">Phantom</h4>
-                <p class="text-secondary small mb-0">Консоль обнаружения угроз</p>
+<div class="login-wrap">
+    <div class="card-soc login-card">
+        <div class="card-body">
+            <div class="login-brand">
+                <svg class="logo" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M24.6 8.4A11 11 0 1 0 24.6 23.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="currentColor"/><circle cx="27.4" cy="16" r="2.4" class="logo-dot"/></svg>
+                <div><b>Cassandra</b><span>{{ t('Консоль обнаружения угроз') }}</span></div>
             </div>
-
-            {% if error %}
-                <div class="status-pill-open d-block text-center mb-3" style="border-radius:9px;">
-                    {{ error }}
-                </div>
-            {% endif %}
-
+            {% if error %}<div class="login-error" role="alert">{{ t(error) }}</div>{% endif %}
             <form method="post" action="/login">
                 <div class="mb-3">
-                    <label class="form-label">Логин</label>
-                    <input type="text" name="username" class="form-control" autofocus required>
+                    <label class="form-label" for="username">{{ t('Логин') }}</label>
+                    <input type="text" id="username" name="username" class="form-control" autocomplete="username" autofocus required>
                 </div>
                 <div class="mb-4">
-                    <label class="form-label">Пароль</label>
-                    <input type="password" name="password" class="form-control" required>
+                    <label class="form-label" for="password">{{ t('Пароль') }}</label>
+                    <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="fa fa-right-to-bracket me-1"></i> Войти
-                </button>
+                <button type="submit" class="btn btn-primary w-100">{{ t('Войти') }}</button>
             </form>
         </div>
     </div>

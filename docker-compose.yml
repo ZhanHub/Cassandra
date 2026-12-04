@@ -1,13 +1,12 @@
 services:
   db:
     image: postgres:16
-    container_name: phantom-postgres
+    container_name: cassandra-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: phantom
-      POSTGRES_PASSWORD: phantom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-phantom}
       POSTGRES_DB: phantom
-    ports:
-      - "5433:5432"
     volumes:
       - phantom_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -15,20 +14,84 @@ services:
       interval: 3s
       timeout: 3s
       retries: 10
+    networks: [backend]
 
   app:
-    build: .
-    container_name: phantom-app
+    build:
+      context: .
+      args:
+        PHISHING_ML: ${PHISHING_ML:-0}
+    container_name: cassandra-app
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg://phantom:phantom@db:5432/phantom
+      DATABASE_URL: postgresql+psycopg://phantom:${POSTGRES_PASSWORD:-phantom}@db:5432/phantom
       PHANTOM_ADMIN_USER: ${PHANTOM_ADMIN_USER:-admin}
-      PHANTOM_ADMIN_PASSWORD: ${PHANTOM_ADMIN_PASSWORD:-phantom}
-      PHANTOM_SECRET: ${PHANTOM_SECRET:-please-change-this-secret}
-    ports:
-      - "8000:8000"
+      PHANTOM_ADMIN_PASSWORD: ${PHANTOM_ADMIN_PASSWORD:-}
+      PHANTOM_SECRET: ${PHANTOM_SECRET:-}
+      PHANTOM_INGEST_KEY: ${PHANTOM_INGEST_KEY:-}
+      PHANTOM_COOKIE_SECURE: ${PHANTOM_COOKIE_SECURE:-0}
+      PHANTOM_AUTOBLOCK: ${PHANTOM_AUTOBLOCK:-suggest}
+      PHANTOM_BLOCK_ALLOWLIST: ${PHANTOM_BLOCK_ALLOWLIST:-}
+      PHANTOM_MODEL_PATH: /app/data/phantom_models.joblib
+    volumes:
+      - phantom_appdata:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     depends_on:
       db:
         condition: service_healthy
+    networks: [backend]
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: cassandra-nginx
+    restart: unless-stopped
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${PHANTOM_BIND:-127.0.0.1}:8000:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      backend:
+      edge:
+        ipv4_address: 172.28.0.2
+
+  tunnel:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-2026.11.1}
+    container_name: cassandra-tunnel
+    restart: unless-stopped
+    profiles: ["public"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [nginx]
+    networks:
+      edge:
+        ipv4_address: 172.28.0.10
+
+  quick-tunnel:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-2026.11.1}
+    container_name: cassandra-quick-tunnel
+    restart: unless-stopped
+    profiles: ["quick"]
+    command: tunnel --no-autoupdate --url http://nginx:80
+    depends_on: [nginx]
+    networks:
+      edge:
+        ipv4_address: 172.28.0.10
 
 volumes:
   phantom_pgdata:
+  phantom_appdata:
+
+networks:
+  backend:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

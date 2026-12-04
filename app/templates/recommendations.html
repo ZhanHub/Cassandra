@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from 'partials/pagination.html' import pager %}
+
+{% block title %}Рекомендации – Cassandra{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>{{ t('Рекомендации') }}</h2>
+        <p>{{ t('План действий по каждой тревоге: что случилось и что сделать прямо сейчас.') }}</p>
+    </div>
+</div>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+        <span>{{ t('Выданные рекомендации') }}</span>
+        <span class="text-secondary small">Стр. {{ page }} из {{ pages }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark-soc table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>{{ t('Время показа') }}</th>
+                    <th>{{ t('Уровень') }}</th>
+                    <th>{{ t('Рекомендация') }}</th>
+                    <th>{{ t('Что сделала система') }}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if rows %}
+                    {% for r in rows %}
+                        <tr>
+                            <td class="small text-nowrap">{{ r.alert.created_at | almaty }}</td>
+                            <td>
+                                {% if r.alert.severity >= 7 %}
+                                    <span class="badge badge-sev-high">{{ t('КРИТИЧНО') }}</span>
+                                {% elif r.alert.severity >= 4 %}
+                                    <span class="badge badge-sev-med">{{ t('ПРЕДУПРЕЖДЕНИЕ') }}</span>
+                                {% else %}
+                                    <span class="badge badge-sev-low">{{ t('УВЕДОМЛЕНИЕ') }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ r.advice.headline }}</div>
+                                <div class="small text-secondary">{{ r.alert.rule_name }}</div>
+                            </td>
+                            <td class="small">{{ r.advice.did }}</td>
+                            <td class="text-end">
+                                <a href="/alerts/{{ r.alert.id }}" class="btn btn-sm btn-outline-light">{{ t('Открыть') }}</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">{{ t('Рекомендаций пока нет.') }}</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-center">
+        {{ pager(page, pages, '/recommendations') }}
+    </div>
+</div>
+{% endblock %}

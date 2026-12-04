@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Журнал действий – Cassandra{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ t('Журнал действий') }}</h2>
+<p class="text-secondary mb-4">{{ t('Кто и когда входил в консоль, блокировал адреса, изолировал файлы и управлял агентами.') }}</p>
+<div class="card card-soc">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-dark-soc table-hover mb-0 align-middle">
+            <thead><tr><th>{{ t('Время') }}</th><th>{{ t('Пользователь') }}</th><th>IP</th><th>{{ t('Действие') }}</th><th>{{ t('Объект') }}</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+            <tr class="{% if r.action == 'login_failed' %}text-warning{% endif %}">
+                <td class="small">{{ r.created_at | almaty }}</td>
+                <td>{{ r.username }}</td>
+                <td class="small">{{ r.ip }}</td>
+                <td><code>{{ r.action }}</code></td>
+                <td class="small">{{ r.target }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-secondary py-4">{{ t('Пока нет данных.') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

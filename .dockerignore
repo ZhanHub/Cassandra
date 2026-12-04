@@ -8,4 +8,6 @@ agent/
 data/
 README.md
 plan.md
-.claude/
+phishing_ai_model/*.npy
+phishing_ai_model/__pycache__/
+ШПАРГАЛКА.md

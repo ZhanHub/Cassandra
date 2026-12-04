@@ -1,6 +1,6 @@
 import ipaddress
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy import func
 
@@ -77,11 +77,12 @@ def build_context(event, ml: dict, ti: dict | None, ph: dict | None) -> dict:
 
 
 def _match(when: dict, ctx: dict) -> bool:
-    clauses = when.get("all") or when.get("any") or []
-    results = [_op(c.get("op", "eq"), ctx.get(c.get("field")), c.get("value")) for c in clauses]
+    """Условие правила: группы all/any, вложенные произвольно, и сравнения полей."""
+    if "field" in when:
+        return _op(when.get("op", "eq"), ctx.get(when["field"]), when.get("value"))
     if "any" in when:
-        return any(results)
-    return all(results)
+        return any(_match(c, ctx) for c in when["any"])
+    return all(_match(c, ctx) for c in when.get("all", []))
 
 
 def _correlation(spec: dict, db, event) -> dict | None:
@@ -108,6 +109,27 @@ def _correlation(spec: dict, db, event) -> dict | None:
                 "count": len(groups),
                 "events": [r.id for r in rows],
                 "detail": f"{len(groups)} различных {group_by} с {event.src_ip} за {spec.get('window_min', 5)} мин",
+            }
+        return None
+
+    if spec["strategy"] == "count":
+        match = spec.get("match", {})
+        if match.get("event_type") and event.event_type != match["event_type"]:
+            return None
+        rows = (
+            db.query(Event.id)
+            .filter(Event.src_ip == event.src_ip)
+            .filter(Event.event_type == event.event_type)
+            .filter(Event.timestamp >= window_start, Event.timestamp <= event.timestamp)
+            .order_by(Event.id.desc())
+            .limit(spec.get("threshold", 100) + 1)
+            .all()
+        )
+        if len(rows) >= spec.get("threshold", 100):
+            return {
+                "count": len(rows),
+                "events": [event.id],
+                "detail": f"{len(rows)}+ запросов {event.event_type} с {event.src_ip} за {spec.get('window_min', 1)} мин",
             }
         return None
 
@@ -139,12 +161,16 @@ def _describe(rule, ctx: dict, ti: dict | None, ml: dict, ph: dict | None, extra
     if rule.rule_type == "threat_intel" and ti:
         target = ctx.get("src_ip") or ctx.get("dst_ip")
         return f"{target}: {ti['detail']} [{ti['feed']}]"
+    if rule.rule_type == "availability" and ctx.get("raw"):
+        return str(ctx["raw"])[:500]
     if rule.rule_type == "ml":
-        decider = ml.get("decider") or "ансамбль"
-        return f"Аномалия ({decider}), оценка {ml.get('score', 0):.2f}"
+        return "Найдено системой ИИ: поведение события отклонилось от обычного для этой сети."
+    if rule.rule_type == "correlation":
+        base = "Обнаружено корреляцией событий"
+        return f"{base}: {extra}" if extra else f"{base}."
     if rule.rule_type == "phishing" and ph:
-        top = "; ".join(ph.get("reasons", [])[:3]) or "сигналы фишинга"
-        return f"Фишинг (риск {ph.get('risk', 0)}/100): {top}"
+        top = "; ".join(ph.get("reasons", [])[:3]) or "признаки поддельного письма"
+        return f"Распознан фишинг. Признаки: {top}"
     if extra:
         return f"{rule.description}. {extra}"
     return rule.description or rule.name

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Доступность – Cassandra{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>{{ t('Доступность сервисов') }}</h2>
+        <p>{{ t('Cassandra проверяет сайты и порты каждую минуту. Два провала подряд дают тревогу.') }}</p>
+    </div>
+</div>
+
+{% if error %}<div class="alert alert-danger py-2 px-3 mb-3">{{ error }}</div>{% endif %}
+
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header"><h5 class="mb-0">{{ t('Добавить сервис') }}</h5></div>
+    <div class="card-body">
+        <form method="post" action="/uptime" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3"><label class="form-label small">{{ t('Название') }}</label><input name="name" class="form-control" placeholder="Сайт университета" required maxlength="100"></div>
+            <div class="col-6 col-md-2"><label class="form-label small">{{ t('Тип') }}</label>
+                <select name="kind" class="form-select"><option value="http">{{ t('Сайт (HTTP/HTTPS)') }}</option><option value="tcp">{{ t('TCP-порт') }}</option></select></div>
+            <div class="col-12 col-md-5"><label class="form-label small">{{ t('Адрес') }}</label><input name="target" class="form-control" placeholder="https://aues.edu.kz или 10.0.0.5:5432" required maxlength="500"></div>
+            <div class="col-12 col-md-2"><button class="btn btn-primary w-100"><i class="fa fa-plus me-1"></i> {{ t('Добавить') }}</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header"><span>{{ t('Сервисы') }}</span></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-dark-soc table-hover mb-0 align-middle">
+            <thead><tr><th>{{ t('Сервис') }}</th><th>{{ t('Состояние') }}</th><th>{{ t('Аптайм 24 ч') }}</th><th>{{ t('Отклик') }}</th><th>{{ t('Сертификат до') }}</th><th>{{ t('Проверено') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for row in rows %}{% set m = row.monitor %}
+            <tr>
+                <td class="fw-semibold">{{ m.name }}<div class="small text-secondary">{{ m.target }}</div></td>
+                <td>
+                    {% if m.status == 'up' %}<span class="badge badge-sev-low">{{ t('работает') }}</span>
+                    {% elif m.status == 'slow' %}<span class="badge badge-sev-med">{{ t('медленно') }}</span>
+                    {% elif m.status == 'down' %}<span class="badge badge-sev-high">{{ t('недоступен') }}</span>
+                    {% else %}<span class="badge bg-secondary">{{ t('нет данных') }}</span>{% endif %}
+                    {% if m.last_error %}<div class="small text-danger">{{ m.last_error[:120] }}</div>{% endif %}
+                </td>
+                <td>{% if row.uptime is not none %}{{ row.uptime }}%{% else %}—{% endif %}</td>
+                <td class="small">{% if m.last_latency_ms is not none %}{{ m.last_latency_ms }} мс{% else %}—{% endif %}</td>
+                <td class="small {% if m.cert_warned %}text-warning fw-semibold{% endif %}">{{ m.cert_expires | almaty_short if m.cert_expires else '—' }}</td>
+                <td class="small">{{ m.last_checked | almaty }}</td>
+                <td class="text-end d-flex gap-1 justify-content-end">
+                    <form method="post" action="/uptime/{{ m.id }}/check"><button class="btn btn-sm btn-outline-light" title="Проверить сейчас"><i class="fa fa-rotate"></i></button></form>
+                    <form method="post" action="/uptime/{{ m.id }}/delete" onsubmit="return confirm('Удалить сервис?')"><button class="btn btn-sm btn-outline-light" title="Удалить"><i class="fa fa-trash"></i></button></form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-secondary py-4">{{ t('Сервисов пока нет.') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

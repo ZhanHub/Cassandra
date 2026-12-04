@@ -1,23 +1,36 @@
 {% extends "base.html" %}
 
-{% block title %}ML-детектирование – Phantom{% endblock %}
+{% block title %}{{ t('ML-модели') }} – Cassandra{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">ML-детектирование</h2>
-<p class="text-secondary mb-4">
-    Ансамбль обнаружения аномалий без учителя — Isolation Forest, COPOD и ECOD по живой телеметрии.
-</p>
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h2 class="mb-1">{{ t('ML-модели') }}</h2>
+        <p class="text-secondary mb-0" style="max-width:72ch">{{ t('Ищут необычное поведение, под которое нет правила. Такие тревоги информационные: их стоит разобрать, но паниковать не нужно.') }}</p>
+    </div>
+    <form method="post" action="/ml/train" class="d-flex align-items-end gap-2">
+        <div>
+            <label class="text-secondary small d-block">contamination</label>
+            <input type="number" step="0.001" min="0.001" max="0.2" name="contamination"
+                   value="{{ engine.contamination or 0.02 }}" class="form-control form-control-sm" style="width:7rem;">
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">{{ t('Переобучить') }}</button>
+    </form>
+</div>
+
+{% if train_info %}<div class="alert alert-success py-2">{{ train_info }}</div>{% endif %}
+{% if train_error %}<div class="alert alert-danger py-2">{{ train_error }}</div>{% endif %}
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="card card-soc h-100">
             <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Ансамбль</h6>
+                <h6 class="text-secondary text-uppercase small mb-1">{{ t('Ансамбль') }}</h6>
                 <div class="h3 mb-0">
                     {% if engine.trained %}
-                        <span class="text-success">Готов</span>
+                        <span class="text-success">{{ t('Готов') }}</span>
                     {% else %}
-                        <span class="text-secondary">Не обучен</span>
+                        <span class="text-secondary">{{ t('Не обучен') }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -26,7 +39,7 @@
     <div class="col-6 col-lg-3">
         <div class="card card-soc h-100">
             <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Событий в обучении</h6>
+                <h6 class="text-secondary text-uppercase small mb-1">{{ t('Событий в обучении') }}</h6>
                 <div class="h3 mb-0">{{ engine.n_samples }}</div>
             </div>
         </div>
@@ -34,7 +47,7 @@
     <div class="col-6 col-lg-3">
         <div class="card card-soc h-100">
             <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Признаки</h6>
+                <h6 class="text-secondary text-uppercase small mb-1">{{ t('Признаки') }}</h6>
                 <div class="h3 mb-0">{{ engine.feature_count }}</div>
             </div>
         </div>
@@ -42,11 +55,14 @@
     <div class="col-6 col-lg-3">
         <div class="card card-soc h-100">
             <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Чистота на норме</h6>
+                <h6 class="text-secondary text-uppercase small mb-1">{{ t('Ложные тревоги на норме') }}</h6>
                 <div class="h3 mb-0">
-                    {% if engine.agreement is not none %}{{ (100 - engine.agreement * 100) | round(1) }}%{% else %}—{% endif %}
+                    {% if engine.metrics and engine.metrics.val_flag_rate is not none %}{{ (engine.metrics.val_flag_rate * 100) | round(1) }}%{% else %}—{% endif %}
                 </div>
-                <div class="text-secondary" style="font-size:0.72rem;">ложных срабатываний на обучающей базе: {{ (engine.agreement * 100) | round(1) if engine.agreement is not none else '—' }}%</div>
+                <div class="text-secondary" style="font-size:0.72rem;">
+                    отложенная выборка, цель {{ (engine.contamination * 100) | round(1) if engine.contamination else '—' }}%
+                    {% if engine.metrics and engine.metrics.synthetic_recall is not none %} · эталонных атак {{ (engine.metrics.synthetic_recall * 4) | round(0) | int }} из 4{% endif %}
+                </div>
             </div>
         </div>
     </div>
@@ -56,18 +72,18 @@
     <div class="col-12 col-xl-7">
         <div class="card card-soc h-100">
             <div class="card-header card-soc-header">
-                <h5 class="mb-0">Детекторы</h5>
+                <h5 class="mb-0">{{ t('Детекторы') }}</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-dark-soc table-hover mb-0 align-middle">
                         <thead>
                         <tr>
-                            <th>Модель</th>
-                            <th>Версия</th>
-                            <th>Статус</th>
-                            <th>Метрика</th>
-                            <th>Обучен</th>
+                            <th>{{ t('Модель') }}</th>
+                            <th>{{ t('Версия') }}</th>
+                            <th>{{ t('Статус') }}</th>
+                            <th>{{ t('Метрика') }}</th>
+                            <th>{{ t('Обучен') }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -77,9 +93,9 @@
                                 <td class="small">{{ m.version }}</td>
                                 <td>
                                     {% if m.status == 'ready' %}
-                                        <span class="status-pill-closed">Готов</span>
+                                        <span class="status-pill-closed">{{ t('Готов') }}</span>
                                     {% else %}
-                                        <span class="status-pill-open">Не обучен</span>
+                                        <span class="status-pill-open">{{ t('Не обучен') }}</span>
                                     {% endif %}
                                 </td>
                                 <td class="small">{{ m.metric }}</td>
@@ -96,12 +112,12 @@
     <div class="col-12 col-xl-5">
         <div class="card card-soc h-100">
             <div class="card-header card-soc-header">
-                <h5 class="mb-0">Разведка угроз</h5>
+                <h5 class="mb-0">{{ t('Разведка угроз') }}</h5>
             </div>
             <div class="card-body">
                 {% if intel.ready %}
                     <div class="d-flex align-items-baseline justify-content-between mb-3">
-                        <span class="text-secondary text-uppercase small">Загружено индикаторов</span>
+                        <span class="text-secondary text-uppercase small">{{ t('Загружено индикаторов') }}</span>
                         <span class="h3 mb-0">{{ intel.total_indicators }}</span>
                     </div>
                     {% for feed in intel.feeds %}
@@ -115,16 +131,48 @@
                         </div>
                     {% endfor %}
                 {% else %}
-                    <p class="text-secondary mb-0">Фиды разведки угроз ещё не загружены.</p>
+                    <p class="text-secondary mb-0">{{ t('Фиды разведки угроз ещё не загружены.') }}</p>
                 {% endif %}
             </div>
         </div>
     </div>
 </div>
 
+{% if evaluation %}
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0">{{ t('Оценка на открытых размеченных данных') }}</h5>
+        <span class="text-secondary small">{{ evaluation.scenarios }} сценариев атак (EVTX-ATTACK-SAMPLES, LogHub) · норма {{ evaluation.benign.train }} + {{ evaluation.benign.holdout }} событий · {{ evaluation.generated_at }}</span>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            {{ t('Правила ловят') }} <strong>{{ (evaluation.rules * 100) | round(1) }}%</strong> сценариев атак
+            {% if evaluation.rules_before is not none %}(до Sigma-правил было {{ (evaluation.rules_before * 100) | round(1) }}%){% endif %}.
+            Выбранный ансамбль даёт меньше всего ложных тревог — это главное требование для SOC.
+        </p>
+        <div class="table-responsive">
+        <table class="table table-dark-soc mb-2 align-middle">
+            <thead><tr><th>{{ t('Модель') }}</th><th>{{ t('Ложные тревоги на норме') }}</th><th>{{ t('Сценариев отметил ML') }}</th><th>{{ t('Правила + ML') }}</th></tr></thead>
+            <tbody>
+            {% for r in evaluation.rows %}
+            <tr class="{% if r.main %}fw-semibold{% endif %}">
+                <td>{{ r.name }}{% if r.main %} <span class="badge badge-sev-low">{{ t('используется') }}</span>{% endif %}</td>
+                <td class="{% if r.fpr is not none and r.fpr > 0.05 %}text-danger{% endif %}">{{ (r.fpr * 100) | round(1) }}%</td>
+                <td>{{ (r.ml * 100) | round(1) }}%</td>
+                <td>{{ (r.combined * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <div class="text-secondary small">Норма — события собственной среды, атаки — записи лабораторной Windows-сети: часть отметок ML объясняется сменой среды. Надёжная метрика ML — ложные тревоги на отложенной норме. Отчёт: <code>python -m scripts.evaluate</code>.</div>
+    </div>
+</div>
+{% endif %}
+
 <div class="card card-soc">
     <div class="card-header card-soc-header">
-        <h5 class="mb-0">Недавние ML-аномалии</h5>
+        <h5 class="mb-0">{{ t('Недавние ML-аномалии') }}</h5>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -132,9 +180,9 @@
                 <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Описание</th>
-                    <th>Важность</th>
-                    <th>Создано</th>
+                    <th>{{ t('Описание') }}</th>
+                    <th>{{ t('Важность') }}</th>
+                    <th>{{ t('Создано') }}</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -155,13 +203,13 @@
                             </td>
                             <td class="small">{{ a.created_at }}</td>
                             <td class="text-end">
-                                <a href="/alerts/{{ a.id }}" class="btn btn-sm btn-outline-light">Открыть</a>
+                                <a href="/alerts/{{ a.id }}" class="btn btn-sm btn-outline-light">{{ t('Открыть') }}</a>
                             </td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="5" class="text-center text-secondary py-4">ML-аномалий пока не обнаружено.</td>
+                        <td colspan="5" class="text-center text-secondary py-4">{{ t('ML-аномалий пока не обнаружено.') }}</td>
                     </tr>
                 {% endif %}
                 </tbody>

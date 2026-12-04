@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 
-{% block title %}Тревога #{{ alert.id }} – Phantom{% endblock %}
+{% block title %}Тревога #{{ alert.id }} – Cassandra{% endblock %}
 
 {% block content %}
 <div class="d-flex align-items-center mb-3">
     <a href="/alerts" class="btn btn-sm btn-outline-light me-3">
-        <i class="fa fa-arrow-left me-1"></i> К тревогам
+        <i class="fa fa-arrow-left me-1"></i> {{ t('К тревогам') }}
     </a>
     <div>
         <h2 class="mb-1">Тревога #{{ alert.id }}</h2>
         <div class="text-secondary small">
-            {{ alert.created_at }} • {{ alert.rule_name or alert.ml_label }}
+            {{ alert.created_at | almaty }} • {{ alert.rule_name or alert.ml_label }}
         </div>
     </div>
     <div class="ms-auto d-flex align-items-center gap-2">
         {% if alert.status == 'open' %}
             <span class="status-pill-open">
-                <i class="fa fa-exclamation-circle me-1"></i> Открыта
+                <i class="fa fa-exclamation-circle me-1"></i> {{ t('Открыта') }}
             </span>
         {% else %}
             <span class="status-pill-closed">
-                <i class="fa fa-check-circle me-1"></i> Закрыта
+                <i class="fa fa-check-circle me-1"></i> {{ t('Закрыта') }}
             </span>
         {% endif %}
         <form method="post" action="/alerts/{{ alert.id }}/toggle">
@@ -31,27 +31,195 @@
     </div>
 </div>
 
+{% if advice %}
+{% if alert.severity >= 7 %}
+    {% set sev_word = 'КРИТИЧНО' %}{% set sev_kind = 'crit' %}
+{% elif alert.severity >= 4 %}
+    {% set sev_word = 'ПРЕДУПРЕЖДЕНИЕ' %}{% set sev_kind = 'warn' %}
+{% else %}
+    {% set sev_word = 'УВЕДОМЛЕНИЕ' %}{% set sev_kind = 'info' %}
+{% endif %}
+
+<!-- Кнопка повторного вызова рекомендации -->
+<div class="d-flex mb-4">
+    <button type="button" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#recoModal">
+        <i class="fa fa-shield-halved me-1"></i> {{ t('Показать рекомендацию') }}
+    </button>
+</div>
+
+<!-- Модальное окно рекомендации (открывается автоматически) -->
+<div class="modal fade" id="recoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content reco-modal reco-{{ sev_kind }}">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="reco-sev-word reco-word-{{ sev_kind }}">
+                        {% if sev_kind == 'crit' %}<i class="fa fa-triangle-exclamation me-1"></i>{% else %}<i class="fa fa-circle-exclamation me-1"></i>{% endif %}
+                        {{ sev_word }}
+                    </span>
+                    <h5 class="modal-title mb-0">{{ t('Рекомендация по реагированию') }}</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3">{{ advice.headline }}</h6>
+
+                <div class="reco-did mb-3">
+                    <i class="fa fa-bolt me-1"></i> <strong>{{ t('Действие системы:') }}</strong> {{ advice.did }}
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                        <div class="text-uppercase small text-secondary mb-2">
+                            <i class="fa fa-triangle-exclamation me-1"></i> {{ t('Сделать сейчас') }}
+                        </div>
+                        <ol class="mb-0 ps-3">
+                            {% for step in advice.do_now %}
+                                <li class="mb-2">{{ step }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="text-uppercase small text-secondary mb-2">
+                            <i class="fa fa-lock me-1"></i> {{ t('Чтобы не повторилось') }}
+                        </div>
+                        <ul class="mb-0 ps-3">
+                            {% for step in advice.prevent %}
+                                <li class="mb-2">{{ step }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-secondary small mt-4 mb-0">
+                    <i class="fa fa-circle-info me-1"></i> {{ advice.severity_note }}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
+                    <i class="fa fa-xmark me-1"></i> {{ t('Закрыть') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if quarantine or quarantine_target %}
+<div class="card card-soc mb-4 border-start border-4 border-danger">
+    <div class="card-header card-soc-header d-flex align-items-center">
+        <i class="fa fa-box-archive me-2"></i>
+        <h5 class="mb-0">{{ t('Карантин файла') }}</h5>
+    </div>
+    <div class="card-body">
+        {% if quarantine %}
+            {% if quarantine.status == 'quarantined' %}
+                <div class="alert alert-danger py-2 px-3 mb-3">
+                    <i class="fa fa-lock me-1"></i> <strong>{{ t('Файл изолирован.') }}</strong>
+                    Перемещён в карантин, права <code>000</code> — запуск и чтение невозможны.
+                </div>
+            {% elif quarantine.status == 'restored' %}
+                <div class="alert alert-success py-2 px-3 mb-3">
+                    <i class="fa fa-rotate-left me-1"></i> <strong>Файл восстановлен</strong>
+                    аналитиком на исходное место.
+                </div>
+            {% else %}
+                <div class="alert alert-warning py-2 px-3 mb-3">
+                    <i class="fa fa-triangle-exclamation me-1"></i> {{ quarantine.note }}
+                </div>
+            {% endif %}
+            <dl class="row mb-0 small">
+                <dt class="col-sm-3">{{ t('Исходный путь') }}</dt>
+                <dd class="col-sm-9"><code>{{ quarantine.original_path }}</code></dd>
+                {% if quarantine.quarantine_path %}
+                    <dt class="col-sm-3">{{ t('В карантине') }}</dt>
+                    <dd class="col-sm-9"><code>{{ quarantine.quarantine_path }}</code></dd>
+                {% endif %}
+                {% if quarantine.sha256 %}
+                    <dt class="col-sm-3">SHA-256</dt>
+                    <dd class="col-sm-9"><code>{{ quarantine.sha256 }}</code></dd>
+                {% endif %}
+                {% if quarantine.size is not none %}
+                    <dt class="col-sm-3">{{ t('Размер') }}</dt>
+                    <dd class="col-sm-9">{{ quarantine.size }} байт</dd>
+                {% endif %}
+                {% if quarantine.host %}
+                    <dt class="col-sm-3">{{ t('Хост') }}</dt>
+                    <dd class="col-sm-9">{{ quarantine.host }}</dd>
+                {% endif %}
+            </dl>
+            {% if quarantine.status == 'quarantined' %}
+                <form method="post" action="/quarantine/{{ quarantine.id }}/restore" class="mt-3">
+                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                        <i class="fa fa-rotate-left me-1"></i> {{ t('Восстановить файл') }}
+                    </button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p class="mb-2">
+                Связанный с тревогой файл найден на хосте. Можно изолировать его одним действием —
+                файл будет перемещён в карантин и заблокирован для запуска. Действие обратимо.
+            </p>
+            <div class="code-box mb-3">{{ quarantine_target }}</div>
+            <form method="post" action="/alerts/{{ alert.id }}/quarantine">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-box-archive me-1"></i> {{ t('Поместить файл в карантин') }}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if block_ip %}
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header"><h5 class="mb-0"><i class="fa fa-ban me-2"></i>{{ t('Блокировка источника') }}</h5></div>
+    <div class="card-body">
+        {% if block_active %}
+            <p class="mb-0">{{ t('Адрес') }} <code>{{ block_ip }}</code> заблокирован до {{ block_active.expires_at | almaty }}. <a href="/blocks">{{ t('Управление блокировками') }}</a></p>
+        {% elif block_protected %}
+            <p class="mb-0 text-secondary">{{ t('Адрес') }} <code>{{ block_ip }}</code> не блокируется: {{ block_protected }}.</p>
+        {% else %}
+            <form method="post" action="/blocks" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="hidden" name="ip" value="{{ block_ip }}">
+                <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                <input type="hidden" name="reason" value="Тревога #{{ alert.id }}: {{ alert.rule_name }}">
+                <span>{{ t('Источник атаки:') }} <code>{{ block_ip }}</code></span>
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-ban me-1"></i> {{ t('Заблокировать на 24 ч') }}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <div class="row g-4">
     <div class="col-12 col-xl-5">
         <div class="card card-soc mb-4">
             <div class="card-header card-soc-header">
-                <h5 class="mb-0">Сводка по тревоге</h5>
+                <h5 class="mb-0">{{ t('Сводка по тревоге') }}</h5>
             </div>
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-4">ID</dt>
                     <dd class="col-sm-8">{{ alert.id }}</dd>
 
-                    <dt class="col-sm-4">Создано</dt>
-                    <dd class="col-sm-8">{{ alert.created_at }}</dd>
+                    <dt class="col-sm-4">{{ t('Создано') }}</dt>
+                    <dd class="col-sm-8">{{ alert.created_at | almaty }}</dd>
 
-                    <dt class="col-sm-4">Правило</dt>
+                    <dt class="col-sm-4">{{ t('Правило') }}</dt>
                     <dd class="col-sm-8">{{ alert.rule_name or '—' }}</dd>
 
-                    <dt class="col-sm-4">Метка ML</dt>
+                    <dt class="col-sm-4">MITRE ATT&amp;CK</dt>
+                    <dd class="col-sm-8">
+                        {% for t in techniques_for(alert.rule_name) %}
+                            <a href="{{ t.url }}" target="_blank" rel="noopener noreferrer" class="badge bg-secondary text-decoration-none me-1" title="{{ t.tactic }}">{{ t.id }} {{ t.name }}</a>
+                        {% else %}—{% endfor %}
+                    </dd>
+
+                    <dt class="col-sm-4">{{ t('Метка ML') }}</dt>
                     <dd class="col-sm-8">{{ alert.ml_label or '—' }}</dd>
 
-                    <dt class="col-sm-4">Важность</dt>
+                    <dt class="col-sm-4">{{ t('Важность') }}</dt>
                     <dd class="col-sm-8">
                         {% if alert.severity >= 7 %}
                             <span class="badge badge-sev-high">Крит. ({{ alert.severity }})</span>
@@ -62,16 +230,16 @@
                         {% endif %}
                     </dd>
 
-                    <dt class="col-sm-4">Статус</dt>
+                    <dt class="col-sm-4">{{ t('Статус') }}</dt>
                     <dd class="col-sm-8">
                         {% if alert.status == 'open' %}
-                            <span class="status-pill-open">Открыта</span>
+                            <span class="status-pill-open">{{ t('Открыта') }}</span>
                         {% else %}
-                            <span class="status-pill-closed">Закрыта</span>
+                            <span class="status-pill-closed">{{ t('Закрыта') }}</span>
                         {% endif %}
                     </dd>
 
-                    <dt class="col-sm-4">Событий</dt>
+                    <dt class="col-sm-4">{{ t('Событий') }}</dt>
                     <dd class="col-sm-8">{{ alert.events_ids|length if alert.events_ids else 0 }}</dd>
                 </dl>
             </div>
@@ -79,7 +247,7 @@
 
         <div class="card card-soc">
             <div class="card-header card-soc-header">
-                <h6 class="mb-0">Описание</h6>
+                <h6 class="mb-0">{{ t('Описание') }}</h6>
             </div>
             <div class="card-body">
                 <p class="mb-0">{{ alert.description or '—' }}</p>
@@ -90,7 +258,7 @@
     <div class="col-12 col-xl-7">
         <div class="card card-soc">
             <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Связанные события</h5>
+                <h5 class="mb-0">{{ t('Связанные события') }}</h5>
                 <span class="text-secondary small">
                     событий: {{ events|length }}
                 </span>
@@ -101,12 +269,12 @@
                         <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Время</th>
-                            <th>Хост</th>
+                            <th>{{ t('Время') }}</th>
+                            <th>{{ t('Хост') }}</th>
                             <th>Src IP</th>
                             <th>Dst IP</th>
-                            <th>Тип</th>
-                            <th>Важн.</th>
+                            <th>{{ t('Тип') }}</th>
+                            <th>{{ t('Важн.') }}</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -115,11 +283,11 @@
                             {% for e in events %}
                                 <tr>
                                     <td>{{ e.id }}</td>
-                                    <td>{{ e.timestamp }}</td>
-                                    <td>{{ e.host }}</td>
-                                    <td>{{ e.src_ip }}</td>
-                                    <td>{{ e.dst_ip }}</td>
-                                    <td>{{ e.event_type }}</td>
+                                    <td class="small">{{ e.timestamp | almaty }}</td>
+                                    <td>{{ e.host or '—' }}</td>
+                                    <td class="small">{{ e.src_ip or '—' }}</td>
+                                    <td class="small">{{ e.dst_ip or '—' }}</td>
+                                    <td><span class="fw-semibold">{{ e.event_type }}</span></td>
                                     <td>
                                         {% if e.severity >= 7 %}
                                             <span class="badge badge-sev-high">{{ e.severity }}</span>
@@ -129,14 +297,35 @@
                                             <span class="badge badge-sev-low">{{ e.severity }}</span>
                                         {% endif %}
                                     </td>
-                                    <td class="text-end">
-                                        <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-light">Открыть</a>
+                                    <td class="text-end text-nowrap">
+                                        <button class="btn btn-sm btn-outline-light" type="button"
+                                                data-bs-toggle="collapse" data-bs-target="#raw-{{ e.id }}">
+                                            <i class="fa fa-code"></i> {{ t('Данные') }}
+                                        </button>
+                                        <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-light">{{ t('Открыть') }}</a>
+                                    </td>
+                                </tr>
+                                <tr class="collapse raw-row" id="raw-{{ e.id }}">
+                                    <td colspan="8" class="p-0">
+                                        <div class="raw-panel">
+                                            <div class="raw-label">{{ t('Сырые данные события') }}</div>
+                                            <div class="code-box mb-2">{{ e.raw or '— нет текста —' }}</div>
+                                            {% if e.extra %}
+                                                <div class="raw-label">{{ t('Дополнительные поля') }}</div>
+                                                <div class="kv-grid">
+                                                    {% for k, v in e.extra.items() %}
+                                                        <div class="kv-key">{{ k }}</div>
+                                                        <div class="kv-val">{{ v }}</div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                 </tr>
                             {% endfor %}
                         {% else %}
                             <tr>
-                                <td colspan="8" class="text-center text-secondary py-4">Связанных событий нет.</td>
+                                <td colspan="8" class="text-center text-secondary py-4">{{ t('Связанных событий нет.') }}</td>
                             </tr>
                         {% endif %}
                         </tbody>
@@ -146,4 +335,105 @@
         </div>
     </div>
 </div>
+
+{% if advice %}
+<style>
+    .reco-modal {
+        background: linear-gradient(180deg, #0C1119, #080B11);
+        border: 1px solid var(--border-strong);
+        border-radius: 16px;
+        color: var(--text);
+        box-shadow: 0 40px 90px -30px rgba(0,0,0,0.85);
+    }
+    /* Критично — красная обводка */
+    .reco-modal.reco-crit {
+        border: 2px solid var(--sev-high);
+        box-shadow: 0 0 0 1px rgba(255,84,112,0.25), 0 0 40px -6px rgba(255,84,112,0.45),
+                    0 40px 90px -30px rgba(0,0,0,0.85);
+    }
+    /* Обычная и средняя — без цветной обводки */
+    .reco-modal.reco-warn,
+    .reco-modal.reco-info { border: 1px solid var(--border-strong); }
+
+    .reco-modal .modal-header { border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; }
+    .reco-modal .modal-body { padding: 1.25rem; }
+
+    .reco-sev-word {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        padding: 0.3em 0.7em;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .reco-word-crit {
+        color: var(--sev-high);
+        background: rgba(255,84,112,0.12);
+        border-color: rgba(255,84,112,0.45);
+    }
+    .reco-word-warn,
+    .reco-word-info {
+        color: var(--text-dim);
+        background: rgba(150,178,214,0.08);
+        border-color: var(--border-strong);
+    }
+
+    .reco-did {
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem;
+        font-size: 0.92rem;
+        background: rgba(150,178,214,0.06);
+        border: 1px solid var(--border);
+    }
+    .reco-crit .reco-did {
+        background: rgba(255,84,112,0.08);
+        border-color: rgba(255,84,112,0.30);
+    }
+    .reco-modal .modal-body ol li,
+    .reco-modal .modal-body ul li { line-height: 1.5; }
+
+    /* Сырые данные связанных событий */
+    .raw-row > td { background: rgba(5,7,11,0.55) !important; }
+    .raw-panel { padding: 14px 18px; }
+    .raw-label {
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+    }
+    .kv-grid {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 16px;
+        font-size: 0.82rem;
+    }
+    .kv-key {
+        font-family: var(--mono);
+        color: var(--text-faint);
+        white-space: nowrap;
+    }
+    .kv-val { color: var(--text); word-break: break-word; }
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var el = document.getElementById("recoModal");
+        if (!el || !window.bootstrap) return;
+        // переносим модалку в body — иначе transform/animation родителя ломают overlay и закрытие
+        document.body.appendChild(el);
+        var modal = bootstrap.Modal.getOrCreateInstance(el, { backdrop: true, keyboard: true });
+        modal.show();
+        // подчищаем backdrop после закрытия (на случай двойного показа)
+        el.addEventListener("hidden.bs.modal", function () {
+            document.querySelectorAll(".modal-backdrop").forEach(function (b) { b.remove(); });
+            document.body.classList.remove("modal-open");
+            document.body.style.removeProperty("overflow");
+            document.body.style.removeProperty("padding-right");
+        });
+    });
+</script>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,27 @@
+# Windows System/Application Log — обслуживание системы.
+# МНОГО строк со словами failed/error/version, НО это НЕ безопасность — должны стать system_error/log_line, а не auth_failed.
+# В конце — несколько настоящих событий безопасности для контраста.
+2026-06-24 06:00:01 SRV-APP-10 System EventID=20 Windows Update failed to install update KB5034763 for kernel version 10.0.22631 — error 0x80070643
+2026-06-24 06:00:05 SRV-APP-10 System EventID=20 Windows Update failed to update to the latest kernel build — will retry on next cycle
+2026-06-24 06:01:10 SRV-APP-10 System EventID=7000 The Intel Graphics Driver service failed to start due to the following error: the device is not ready.
+2026-06-24 06:01:45 SRV-APP-10 System EventID=7009 A timeout was reached while waiting for the SQL Server service to connect.
+2026-06-24 06:02:30 SRV-DB-04 Application EventID=17061 SQL Server backup operation failed: insufficient disk space on volume D.
+2026-06-24 06:03:00 SRV-DB-04 System EventID=11 The driver detected a controller error on \Device\Harddisk1\DR1.
+2026-06-24 06:03:40 SRV-APP-10 System EventID=20 Update package failed verification — version mismatch, hash invalid, rolling back.
+2026-06-24 06:04:15 WS-OPS-22 Application EventID=1000 Faulting application chrome.exe version 126.0 crashed with exception code 0xc0000005.
+2026-06-24 06:05:00 SRV-APP-10 System EventID=129 Reset to device, \Device\RaidPort0, was issued — storage error, not security related.
+2026-06-24 06:05:50 SRV-APP-10 System EventID=10016 DCOM permission error: application-specific permission settings do not grant Local Activation — known benign noise.
+2026-06-24 06:06:30 SRV-WEB-07 Application EventID=1309 ASP.NET error: unhandled exception, request failed with HTTP 500.
+2026-06-24 06:07:10 SRV-APP-10 System EventID=7031 The Print Spooler service terminated unexpectedly. It has done this 3 time(s).
+2026-06-24 06:08:00 SRV-APP-10 System EventID=6008 The previous system shutdown was unexpected.
+2026-06-24 06:09:20 SRV-DB-04 Application EventID=17063 Database 'reporting' recovery failed: log file corrupted, restoring from backup.
+2026-06-24 06:10:00 SRV-APP-10 Setup EventID=4 Failed to download update KB5035845 — network unreachable, error 0x800f0922.
+2026-06-24 06:11:15 WS-OPS-22 System EventID=219 The driver \Driver\WudfRd failed to load for the device USB\VID_05AC.
+2026-06-24 06:12:30 SRV-APP-10 System EventID=7034 The Windows Audio service terminated unexpectedly.
+2026-06-24 06:13:00 SRV-WEB-07 Application EventID=1026 .NET Runtime version 4.8 — unhandled exception in worker process.
+2026-06-24 06:14:40 SRV-APP-10 System EventID=1014 Name resolution for the name update.microsoft.com timed out after none of the configured DNS servers responded.
+2026-06-24 06:15:10 SRV-APP-10 System EventID=20 Second attempt to update kernel version failed — error persists, escalating to admin.
+2026-06-24 07:00:00 SRV-APP-10 System EventID=19 Installation Successful: Windows successfully installed update KB5035845.
+2026-06-24 07:05:30 DC-01 Security EventID=4625 An account failed to log on. Account Name: svc_test Logon Type: 3 Source Network Address: 198.51.100.77 Failure Reason: bad password
+2026-06-24 07:06:00 DC-01 Security EventID=4624 An account was successfully logged on. Account Name: jdoe Logon Type: 3 Source Network Address: 10.0.4.21
+2026-06-24 07:07:20 SRV-APP-10 Security EventID=1102 The audit log was cleared. Account Name: ops_admin

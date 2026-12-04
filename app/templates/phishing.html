@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Фишинг – Phantom{% endblock %}
+{% block title %}Фишинг – Cassandra{% endblock %}
 
 {% block content %}
 {% include "partials/phish_style.html" %}
 
 <h2 class="mb-2">Антифишинг</h2>
 <p class="text-secondary mb-4">
-    Загрузите подозрительное письмо файлом <code>.eml</code> — Phantom проверит отправителя, заголовки
+    Загрузите подозрительное письмо файлом <code>.eml</code> — Cassandra проверит отправителя, заголовки
     (SPF/DKIM/DMARC), ссылки, текст и вложения и покажет, насколько это фишинг и почему.
     Вложения анализируются статически и никогда не запускаются.
 </p>

@@ -1,0 +1,625 @@
+{
+  "generated_at": "2026-12-04T00:39:05",
+  "benign": {
+    "train": 4200,
+    "holdout": 1800
+  },
+  "attack_scenarios": 250,
+  "attack_events_scored_by_ml": 6304,
+  "contamination": 0.02,
+  "false_positive_rate": {
+    "IsolationForest": 0.1233,
+    "COPOD": 0.0011,
+    "ECOD": 0.0017,
+    "HBOS": 0.0767,
+    "LOF": 0.47,
+    "KNN": 0.5144,
+    "Cassandra (IF+COPOD+ECOD)": 0.0,
+    "IF+ECOD": 0.0,
+    "IF+ECOD+LOF": 0.4572,
+    "IF+HBOS+KNN": 0.4894
+  },
+  "event_auc_noisy_labels": {
+    "IsolationForest": 0.5037,
+    "COPOD": 0.5949,
+    "ECOD": 0.6082,
+    "HBOS": 0.2831,
+    "LOF": 0.7233,
+    "KNN": 0.698,
+    "Cassandra (IF+COPOD+ECOD)": 0.5776,
+    "IF+ECOD": 0.5595,
+    "IF+ECOD+LOF": 0.7253,
+    "IF+HBOS+KNN": 0.6489
+  },
+  "detection_rate": {
+    "rules": 0.216,
+    "IsolationForest": 0.008,
+    "rules+IsolationForest": 0.22,
+    "COPOD": 0.648,
+    "rules+COPOD": 0.74,
+    "ECOD": 0.912,
+    "rules+ECOD": 0.956,
+    "HBOS": 0.004,
+    "rules+HBOS": 0.216,
+    "LOF": 0.856,
+    "rules+LOF": 0.908,
+    "KNN": 0.788,
+    "rules+KNN": 0.852,
+    "Cassandra (IF+COPOD+ECOD)": 0.692,
+    "rules+Cassandra (IF+COPOD+ECOD)": 0.772,
+    "IF+ECOD": 0.768,
+    "rules+IF+ECOD": 0.84,
+    "IF+ECOD+LOF": 0.928,
+    "rules+IF+ECOD+LOF": 0.972,
+    "IF+HBOS+KNN": 0.56,
+    "rules+IF+HBOS+KNN": 0.648
+  },
+  "per_tactic": {
+    "Command and Control": {
+      "scenarios": 5,
+      "rules": 1,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 1,
+      "COPOD": 2,
+      "rules+COPOD": 3,
+      "ECOD": 5,
+      "rules+ECOD": 5,
+      "HBOS": 0,
+      "rules+HBOS": 1,
+      "LOF": 5,
+      "rules+LOF": 5,
+      "KNN": 5,
+      "rules+KNN": 5,
+      "Cassandra (IF+COPOD+ECOD)": 3,
+      "rules+Cassandra (IF+COPOD+ECOD)": 3,
+      "IF+ECOD": 3,
+      "rules+IF+ECOD": 3,
+      "IF+ECOD+LOF": 5,
+      "rules+IF+ECOD+LOF": 5,
+      "IF+HBOS+KNN": 5,
+      "rules+IF+HBOS+KNN": 5
+    },
+    "Credential Access": {
+      "scenarios": 36,
+      "rules": 19,
+      "IsolationForest": 1,
+      "rules+IsolationForest": 19,
+      "COPOD": 25,
+      "rules+COPOD": 31,
+      "ECOD": 31,
+      "rules+ECOD": 34,
+      "HBOS": 1,
+      "rules+HBOS": 19,
+      "LOF": 29,
+      "rules+LOF": 34,
+      "KNN": 27,
+      "rules+KNN": 32,
+      "Cassandra (IF+COPOD+ECOD)": 24,
+      "rules+Cassandra (IF+COPOD+ECOD)": 31,
+      "IF+ECOD": 26,
+      "rules+IF+ECOD": 32,
+      "IF+ECOD+LOF": 31,
+      "rules+IF+ECOD+LOF": 35,
+      "IF+HBOS+KNN": 21,
+      "rules+IF+HBOS+KNN": 29
+    },
+    "Defense Evasion": {
+      "scenarios": 36,
+      "rules": 9,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 9,
+      "COPOD": 19,
+      "rules+COPOD": 26,
+      "ECOD": 30,
+      "rules+ECOD": 34,
+      "HBOS": 0,
+      "rules+HBOS": 9,
+      "LOF": 28,
+      "rules+LOF": 31,
+      "KNN": 22,
+      "rules+KNN": 26,
+      "Cassandra (IF+COPOD+ECOD)": 19,
+      "rules+Cassandra (IF+COPOD+ECOD)": 26,
+      "IF+ECOD": 21,
+      "rules+IF+ECOD": 28,
+      "IF+ECOD+LOF": 31,
+      "rules+IF+ECOD+LOF": 34,
+      "IF+HBOS+KNN": 15,
+      "rules+IF+HBOS+KNN": 21
+    },
+    "Discovery": {
+      "scenarios": 10,
+      "rules": 4,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 4,
+      "COPOD": 8,
+      "rules+COPOD": 9,
+      "ECOD": 10,
+      "rules+ECOD": 10,
+      "HBOS": 0,
+      "rules+HBOS": 4,
+      "LOF": 10,
+      "rules+LOF": 10,
+      "KNN": 10,
+      "rules+KNN": 10,
+      "Cassandra (IF+COPOD+ECOD)": 9,
+      "rules+Cassandra (IF+COPOD+ECOD)": 9,
+      "IF+ECOD": 10,
+      "rules+IF+ECOD": 10,
+      "IF+ECOD+LOF": 10,
+      "rules+IF+ECOD+LOF": 10,
+      "IF+HBOS+KNN": 10,
+      "rules+IF+HBOS+KNN": 10
+    },
+    "Execution": {
+      "scenarios": 33,
+      "rules": 4,
+      "IsolationForest": 1,
+      "rules+IsolationForest": 5,
+      "COPOD": 22,
+      "rules+COPOD": 22,
+      "ECOD": 32,
+      "rules+ECOD": 32,
+      "HBOS": 0,
+      "rules+HBOS": 4,
+      "LOF": 23,
+      "rules+LOF": 24,
+      "KNN": 22,
+      "rules+KNN": 25,
+      "Cassandra (IF+COPOD+ECOD)": 22,
+      "rules+Cassandra (IF+COPOD+ECOD)": 22,
+      "IF+ECOD": 26,
+      "rules+IF+ECOD": 26,
+      "IF+ECOD+LOF": 30,
+      "rules+IF+ECOD+LOF": 30,
+      "IF+HBOS+KNN": 17,
+      "rules+IF+HBOS+KNN": 20
+    },
+    "Lateral Movement": {
+      "scenarios": 47,
+      "rules": 8,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 8,
+      "COPOD": 37,
+      "rules+COPOD": 40,
+      "ECOD": 44,
+      "rules+ECOD": 46,
+      "HBOS": 0,
+      "rules+HBOS": 8,
+      "LOF": 40,
+      "rules+LOF": 42,
+      "KNN": 39,
+      "rules+KNN": 41,
+      "Cassandra (IF+COPOD+ECOD)": 39,
+      "rules+Cassandra (IF+COPOD+ECOD)": 41,
+      "IF+ECOD": 40,
+      "rules+IF+ECOD": 42,
+      "IF+ECOD+LOF": 44,
+      "rules+IF+ECOD+LOF": 46,
+      "IF+HBOS+KNN": 29,
+      "rules+IF+HBOS+KNN": 31
+    },
+    "Persistence": {
+      "scenarios": 22,
+      "rules": 3,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 3,
+      "COPOD": 17,
+      "rules+COPOD": 18,
+      "ECOD": 21,
+      "rules+ECOD": 21,
+      "HBOS": 0,
+      "rules+HBOS": 3,
+      "LOF": 21,
+      "rules+LOF": 21,
+      "KNN": 17,
+      "rules+KNN": 17,
+      "Cassandra (IF+COPOD+ECOD)": 19,
+      "rules+Cassandra (IF+COPOD+ECOD)": 19,
+      "IF+ECOD": 19,
+      "rules+IF+ECOD": 19,
+      "IF+ECOD+LOF": 22,
+      "rules+IF+ECOD+LOF": 22,
+      "IF+HBOS+KNN": 13,
+      "rules+IF+HBOS+KNN": 13
+    },
+    "Privilege Escalation": {
+      "scenarios": 61,
+      "rules": 6,
+      "IsolationForest": 0,
+      "rules+IsolationForest": 6,
+      "COPOD": 32,
+      "rules+COPOD": 36,
+      "ECOD": 55,
+      "rules+ECOD": 57,
+      "HBOS": 0,
+      "rules+HBOS": 6,
+      "LOF": 58,
+      "rules+LOF": 60,
+      "KNN": 55,
+      "rules+KNN": 57,
+      "Cassandra (IF+COPOD+ECOD)": 38,
+      "rules+Cassandra (IF+COPOD+ECOD)": 42,
+      "IF+ECOD": 47,
+      "rules+IF+ECOD": 50,
+      "IF+ECOD+LOF": 59,
+      "rules+IF+ECOD+LOF": 61,
+      "IF+HBOS+KNN": 30,
+      "rules+IF+HBOS+KNN": 33
+    }
+  },
+  "rules_fired": [
+    "Invalid User SSH",
+    "LOLBin Proxy Execution",
+    "LSASS Memory Access",
+    "Remote Thread Injection",
+    "Suspicious Outbound Port",
+    "Suspicious PowerShell",
+    "Windows Log Cleared",
+    "Windows New Account",
+    "Windows Service Installed"
+  ],
+  "rules_detection_without_sigma": 0.12,
+  "scenario_rules": {
+    "DE_RDP_Tunneling_4624.evtx": [],
+    "DE_RDP_Tunneling_TerminalServices-RemoteConnectionManagerOperational_1149.evtx": [],
+    "DE_RDP_Tunnel_5156.evtx": [
+      "Windows Log Cleared"
+    ],
+    "DE_sysmon-3-rdp-tun.evtx": [],
+    "tunna_iis_rdp_smb_tunneling_sysmon_3.evtx": [],
+    "4794_DSRM_password_change_t1098.evtx": [],
+    "ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx": [
+      "Windows Log Cleared"
+    ],
+    "babyshark_mimikatz_powershell.evtx": [
+      "LSASS Memory Access"
+    ],
+    "CA_4624_4625_LogonType2_LogonProc_chrome.evtx": [],
+    "CA_chrome_firefox_opera_4663.evtx": [
+      "Windows Log Cleared"
+    ],
+    "CA_DCSync_4662.evtx": [],
+    "CA_hashdump_4663_4656_lsass_access.evtx": [],
+    "CA_keefarce_keepass_credump.evtx": [
+      "Remote Thread Injection"
+    ],
+    "CA_keepass_KeeThief_Get-KeePassDatabaseKey.evtx": [
+      "Remote Thread Injection"
+    ],
+    "CA_Mimikatz_Memssp_Default_Logs_Sysmon_11.evtx": [],
+    "CA_protectedstorage_5145_rpc_masterkey.evtx": [],
+    "CA_sysmon_hashdump_cmd_meterpreter.evtx": [
+      "LSASS Memory Access",
+      "Remote Thread Injection"
+    ],
+    "CA_teamviewer-dumper_sysmon_10.evtx": [],
+    "dc_applog_ntdsutil_dfir_325_326_327.evtx": [],
+    "discovery_sysmon_1_iis_pwd_and_config_discovery_appcmd.evtx": [
+      "Suspicious PowerShell"
+    ],
+    "kerberos_pwd_spray_4771.evtx": [
+      "Windows Log Cleared"
+    ],
+    "LsassSilentProcessExit_process_exit_monitor_3001_lsass.evtx": [],
+    "MSSQL_multiple_failed_logon_EventID_18456.evtx": [],
+    "phish_windows_credentials_powershell_scriptblockLog_4104.evtx": [],
+    "Powershell_4104_MiniDumpWriteDump_Lsass.evtx": [],
+    "ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx": [
+      "LSASS Memory Access"
+    ],
+    "remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC.evtx": [
+      "Windows Log Cleared"
+    ],
+    "Sysmon13_MachineAccount_Password_Hash_Changed_via_LsarSetSecret.evtx": [],
+    "sysmon17_18_kekeo_tsssp_default_np.evtx": [],
+    "sysmon_10_11_lsass_memdump.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_10_1_memdump_comsvcs_minidump.evtx": [],
+    "sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_13_keylogger_directx.evtx": [],
+    "Sysmon_13_Local_Admin_Password_Changed.evtx": [],
+    "sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_rdrleakdiag_lsass_dump.evtx": [
+      "Remote Thread Injection"
+    ],
+    "Zerologon_CVE-2020-1472_DFIR_System_NetLogon_Error_EventID_5805.evtx": [
+      "Windows Log Cleared"
+    ],
+    "Zerologon_VoidSec_CVE-2020-1472_4626_LT3_Anonym_follwedby_4742_DC_Anony_DC.evtx": [
+      "Windows Log Cleared"
+    ],
+    "apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx": [
+      "Remote Thread Injection"
+    ],
+    "DE_104_system_log_cleared.evtx": [
+      "Windows Log Cleared"
+    ],
+    "DE_1102_security_log_cleared.evtx": [
+      "Windows Log Cleared"
+    ],
+    "DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx": [
+      "LSASS Memory Access"
+    ],
+    "DE_EventLog_Service_Crashed.evtx": [],
+    "DE_Fake_ComputerAccount_4720.evtx": [
+      "Windows New Account"
+    ],
+    "de_hiding_files_via_attrib_cmdlet.evtx": [],
+    "DE_KernelDebug_and_TestSigning_ON_Security_4826.evtx": [],
+    "de_portforward_netsh_rdp_sysmon_13_1.evtx": [],
+    "DE_Powershell_CLM_Disabled_Sysmon_12.evtx": [],
+    "de_powershell_execpolicy_changed_sysmon_13.evtx": [],
+    "DE_ProcessHerpaderping_Sysmon_11_10_1_7.evtx": [],
+    "de_PsScriptBlockLogging_disabled_sysmon12_13.evtx": [],
+    "DE_remote_eventlog_svc_crash_byt3bl33d3r_sysmon_17_1_3.evtx": [],
+    "DE_renamed_psexec_service_sysmon_17_18.evtx": [],
+    "DE_suspicious_remote_eventlog_svc_access_5145.evtx": [
+      "Windows Log Cleared"
+    ],
+    "de_sysmon_13_VBA_Security_AccessVBOM.evtx": [],
+    "DE_UAC_Disabled_Sysmon_12_13.evtx": [],
+    "de_unmanagedpowershell_psinject_sysmon_7_8_10.evtx": [
+      "Remote Thread Injection"
+    ],
+    "DE_WinEventLogSvc_Crash_System_7036.evtx": [],
+    "DE_xp_cmdshell_enabled_MSSQL_EID_15457.evtx": [],
+    "DSE_bypass_BYOV_TDL_dummydriver_sysmon_6_7_13.evtx": [],
+    "evasion_codeinj_odzhan_conhost_sysmon_10_1.evtx": [],
+    "evasion_codeinj_odzhan_spoolsv_sysmon_10_1.evtx": [],
+    "faxhell_sysmon_7_1_18_3_bindshell_dllhijack.evtx": [],
+    "meterpreter_migrate_to_explorer_sysmon_8.evtx": [
+      "Remote Thread Injection"
+    ],
+    "process_suspend_sysmon_10_ga_800.evtx": [],
+    "sideloading_wwlib_sysmon_7_1_11.evtx": [],
+    "Sysmon 7  Update Session Orchestrator Dll Hijack.evtx": [
+      "Suspicious Outbound Port"
+    ],
+    "Sysmon 7 dllhijack_cdpsshims_CDPSvc.evtx": [],
+    "sysmon_10_1_ppid_spoofing.evtx": [],
+    "Sysmon_10_Evasion_Suspicious_NtOpenProcess_CallTrace.evtx": [],
+    "Sysmon_12_DE_AntiForensics_MRU_DeleteKey.evtx": [],
+    "sysmon_13_rdp_settings_tampering.evtx": [],
+    "sysmon_2_11_evasion_timestomp_MACE.evtx": [],
+    "Win_4985_T1186_Process_Doppelganging.evtx": [],
+    "dicovery_4661_net_group_domain_admins_target.evtx": [
+      "Windows Log Cleared"
+    ],
+    "discovery_bloodhound.evtx": [
+      "Windows Log Cleared"
+    ],
+    "discovery_enum_shares_target_sysmon_3_18.evtx": [],
+    "discovery_local_user_or_group_windows_security_4799_4798.evtx": [],
+    "discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx": [
+      "LSASS Memory Access"
+    ],
+    "discovery_psloggedon.evtx": [
+      "Windows Log Cleared"
+    ],
+    "Discovery_Remote_System_NamedPipes_Sysmon_18.evtx": [],
+    "discovery_sysmon_18_Invoke_UserHunter_NetSessionEnum_DC-srvsvc.evtx": [],
+    "discovery_sysmon_3_Invoke_UserHunter_SourceMachine.evtx": [],
+    "discovery_UEFI_Settings_rweverything_sysmon_6.evtx": [],
+    "evasion_execution_imageload_wuauclt_lolbas.evtx": [],
+    "execution_evasion_visual_studio_prebuild_event.evtx": [],
+    "exec_driveby_cve-2018-15982_sysmon_1_10.evtx": [],
+    "exec_msxsl_xsl_sysmon_1_7.evtx": [],
+    "exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx": [
+      "LOLBin Proxy Execution"
+    ],
+    "exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx": [],
+    "exec_sysmon_1_11_lolbin_rundll32_shdocvw_openurl.evtx": [],
+    "exec_sysmon_1_11_lolbin_rundll32_zipfldr_RouteTheCall.evtx": [],
+    "exec_sysmon_1_7_jscript9_defense_evasion.evtx": [],
+    "exec_sysmon_1_ftp.evtx": [],
+    "exec_sysmon_1_lolbin_pcalua.evtx": [],
+    "exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx": [],
+    "exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx": [],
+    "exec_sysmon_1_rundll32_pcwutl_LaunchApplication.evtx": [],
+    "exec_sysmon_lobin_regsvr32_sct.evtx": [],
+    "Exec_sysmon_meterpreter_reversetcp_msipackage.evtx": [],
+    "Exec_via_cpl_Application_Experience_EventID_17_ControlPanelApplet.evtx": [],
+    "exec_wmic_xsl_internet_sysmon_3_1_11.evtx": [],
+    "revshell_cmd_svchost_sysmon_1.evtx": [],
+    "rogue_msi_url_1040_1042.evtx": [],
+    "susp_explorer_exec.evtx": [
+      "Suspicious PowerShell"
+    ],
+    "susp_explorer_exec_root_cmdline_@rimpq_@CyberRaiju.evtx": [],
+    "sysmon_11_1_lolbas_downldr_desktopimgdownldr.evtx": [],
+    "sysmon_1_11_rundll32_cpl_ostap.evtx": [],
+    "Sysmon_Exec_CompiledHTML.evtx": [],
+    "sysmon_exec_from_vss_persistence.evtx": [],
+    "sysmon_lolbas_rundll32_zipfldr_routethecall_shell.evtx": [
+      "Suspicious PowerShell"
+    ],
+    "sysmon_lolbin_bohops_vshadow_exec.evtx": [],
+    "Sysmon_meterpreter_ReflectivePEInjection_to_notepad_.evtx": [
+      "Remote Thread Injection"
+    ],
+    "sysmon_mshta_sharpshooter_stageless_meterpreter.evtx": [],
+    "sysmon_vbs_sharpshooter_stageless_meterpreter.evtx": [],
+    "temp_scheduled_task_4698_4699.evtx": [],
+    "windows_bits_4_59_60_lolbas desktopimgdownldr.evtx": [],
+    "dfir_rdpsharp_target_RdpCoreTs_168_68_131.evtx": [],
+    "DFIR_RDP_Client_TimeZone_RdpCoreTs_104_example.evtx": [
+      "Windows Log Cleared"
+    ],
+    "ImpersonateUser-via local Pass The Hash Sysmon and Security.evtx": [],
+    "lateral_movement_startup_3_11.evtx": [],
+    "LM_4624_mimikatz_sekurlsa_pth_source_machine.evtx": [
+      "Windows Log Cleared"
+    ],
+    "LM_5145_Remote_FileCopy.evtx": [],
+    "LM_add_new_namedpipe_tp_nullsession_registry_turla_like_ttp.evtx": [],
+    "LM_DCOM_MSHTA_LethalHTA_Sysmon_3_1.evtx": [],
+    "LM_dcom_shwnd_shbrwnd_mmc20_failed_traces_system_10016.evtx": [],
+    "LM_ImageLoad_NFSH_Sysmon_7.evtx": [],
+    "LM_impacket_docmexec_mmc_sysmon_01.evtx": [],
+    "LM_NewShare_Added_Sysmon_12_13.evtx": [],
+    "LM_PowershellRemoting_sysmon_1_wsmprovhost.evtx": [],
+    "LM_regsvc_DirectoryServiceExtPt_Lsass_NTDS_AdamXpn.evtx": [],
+    "LM_REMCOM_5145_TargetHost.evtx": [],
+    "lm_remote_registry_sysmon_1_13_3.evtx": [],
+    "LM_Remote_Service01_5145_svcctl.evtx": [],
+    "LM_Remote_Service02_7045.evtx": [
+      "Windows Service Installed"
+    ],
+    "LM_renamed_psexecsvc_5145.evtx": [],
+    "LM_ScheduledTask_ATSVC_target_host.evtx": [
+      "Windows Log Cleared"
+    ],
+    "lm_sysmon_18_remshell_over_namedpipe.evtx": [],
+    "LM_sysmon_1_12_13_3_tsclient_SharpRdp.evtx": [],
+    "LM_sysmon_3_12_13_1_SharpRDP.evtx": [],
+    "LM_sysmon_3_DCOM_ShellBrowserWindow_ShellWindows.evtx": [],
+    "LM_sysmon_psexec_smb_meterpreter.evtx": [
+      "Suspicious Outbound Port",
+      "Suspicious PowerShell"
+    ],
+    "LM_sysmon_remote_task_src_powershell.evtx": [],
+    "LM_tsclient_startup_folder.evtx": [],
+    "LM_typical_IIS_webshell_sysmon_1_10_traces.evtx": [],
+    "LM_winrm_exec_sysmon_1_winrshost.evtx": [],
+    "LM_winrm_target_wrmlogs_91_wsmanShellStarted_poorLog.evtx": [],
+    "LM_WMIC_4648_rpcss.evtx": [
+      "Windows Log Cleared"
+    ],
+    "LM_wmiexec_impacket_sysmon_whoami.evtx": [],
+    "LM_WMI_4624_4688_TargetHost.evtx": [],
+    "LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx": [],
+    "LM_xp_cmdshell_MSSQL_Events.evtx": [],
+    "MSSQL_15281_xp_cmdshell_exec_failed_attempt.evtx": [],
+    "net_share_drive_5142.evtx": [
+      "Windows Log Cleared"
+    ],
+    "powercat_revShell_sysmon_1_3.evtx": [],
+    "remote task update 4624 4702 same logonid.evtx": [
+      "Windows Log Cleared"
+    ],
+    "RemotePowerShell_MS_Windows-Remote_Management_EventID_169.evtx": [],
+    "remote_file_copy_system_proc_file_write_sysmon_11.evtx": [],
+    "sharprdp_sysmon_7_mstscax.dll.evtx": [],
+    "smbmap_upload_exec_sysmon.evtx": [],
+    "smb_bi_auth_conn_spoolsample.evtx": [],
+    "spoolsample_5145.evtx": [],
+    "sysmon_1_exec_via_sql_xpcmdshell.evtx": [],
+    "wmi_remote_registry_sysmon.evtx": [],
+    "DACL_DCSync_Right_Powerview_ Add-DomainObjectAcl.evtx": [
+      "Windows Log Cleared"
+    ],
+    "evasion_persis_hidden_run_keyvalue_sysmon_13.evtx": [],
+    "Network_Service_Guest_added_to_admins_4732.evtx": [],
+    "persistence_accessibility_features_osk_sysmon1.evtx": [],
+    "persistence_hidden_local_account_sysmon.evtx": [],
+    "persistence_pendingGPO_sysmon_13.evtx": [],
+    "persistence_security_dcshadow_4742.evtx": [
+      "Windows Log Cleared"
+    ],
+    "Persistence_Shime_Microsoft-Windows-Application-Experience_Program-Telemetry_500.evtx": [],
+    "persistence_SilentProcessExit_ImageHijack_sysmon_13_1.evtx": [],
+    "persistence_startup_UserShellStartup_Folder_Changed_sysmon_13.evtx": [],
+    "persistence_sysmon_11_13_1_shime_appfix.evtx": [],
+    "Persistence_Winsock_Catalog Change EventId_1.evtx": [],
+    "persist_bitsadmin_Microsoft-Windows-Bits-Client-Operational.evtx": [],
+    "persist_firefox_comhijack_sysmon_11_13_7_1.evtx": [],
+    "persist_turla_outlook_backdoor_comhijack.evtx": [],
+    "persist_valid_account_guest_rid_hijack.evtx": [],
+    "sysmon_13_1_persistence_via_winlogon_shell.evtx": [],
+    "sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx": [],
+    "sysmon_1_smss_child_proc_bootexecute_setupexecute.evtx": [],
+    "sysmon_20_21_1_CommandLineEventConsumer.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_local_account_creation_and_added_admingroup_12_13.evtx": [],
+    "wmighost_sysmon_20_21_1.evtx": [],
+    "4624 LT3 AnonymousLogon Localhost - JuicyPotato.evtx": [
+      "Windows Log Cleared"
+    ],
+    "4765_sidhistory_add_t1178.evtx": [],
+    "CVE-2020-0796_SMBV3Ghost_LocalPrivEsc_Sysmon_3_1_10.evtx": [],
+    "eop_appcontainer_il_broker_filewrite.evtx": [],
+    "Invoke_TokenDuplication_UAC_Bypass4624.evtx": [],
+    "PrivEsc_CVE-2020-1313_Sysmon_13_UScheduler_Cmdline.evtx": [],
+    "PrivEsc_Imperson_NetSvc_to_Sys_Decoder_Sysmon_1_17_18.evtx": [],
+    "PrivEsc_NetSvc_SessionToken_Retrival_via_localSMB_Auth_5145.evtx": [],
+    "privesc_registry_symlink_CVE-2020-1377.evtx": [],
+    "privesc_roguepotato_sysmon_17_18.evtx": [],
+    "privesc_rotten_potato_from_webshell_metasploit_sysmon_1_8_3.evtx": [
+      "Remote Thread Injection"
+    ],
+    "PrivEsc_SeImpersonatePriv_enabled_back_for_upnp_localsvc_4698.evtx": [],
+    "privesc_seimpersonate_tosys_spoolsv_sysmon_17_18.evtx": [],
+    "privesc_spoolsv_spl_file_write_sysmon11.evtx": [],
+    "privesc_sysmon_cve_20201030_spooler.evtx": [],
+    "privesc_unquoted_svc_sysmon_1_11.evtx": [],
+    "privexchange_dirkjan.evtx": [],
+    "RogueWinRM.evtx": [],
+    "Runas_4624_4648_Webshell_CreateProcessAsUserA.evtx": [
+      "Windows Log Cleared"
+    ],
+    "security_4624_4673_token_manip.evtx": [
+      "Windows Log Cleared"
+    ],
+    "sysmon_11_1_15_WScriptBypassUAC.evtx": [],
+    "sysmon_11_1_7_uacbypass_cliconfg.evtx": [],
+    "sysmon_11_7_1_uacbypass_windirectory_mocking.evtx": [],
+    "sysmon_13_1_12_11_perfmonUACBypass.evtx": [],
+    "sysmon_13_1_compmgmtlauncherUACBypass.evtx": [],
+    "sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx": [],
+    "Sysmon_13_1_UACBypass_SDCLTBypass.evtx": [],
+    "Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx": [],
+    "sysmon_1_11_exec_as_system_via_schedtask.evtx": [],
+    "sysmon_1_13_11_cmstp_ini_uacbypass.evtx": [],
+    "sysmon_1_13_UACBypass_AppPath_Control.evtx": [],
+    "sysmon_1_7_11_mcx2prov_uacbypass.evtx": [],
+    "sysmon_1_7_11_migwiz.evtx": [],
+    "sysmon_1_7_11_sysprep_uacbypass.evtx": [],
+    "sysmon_1_7_elevate_uacbypass_sysprep.evtx": [],
+    "sysmon_privesc_from_admin_to_system_handle_inheritance.evtx": [
+      "LSASS Memory Access"
+    ],
+    "sysmon_privesc_psexec_dwell.evtx": [],
+    "sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx": [],
+    "Sysmon_UACME_22.evtx": [],
+    "Sysmon_UACME_23.evtx": [],
+    "Sysmon_UACME_30.evtx": [],
+    "Sysmon_UACME_32.evtx": [],
+    "Sysmon_UACME_33.evtx": [],
+    "Sysmon_UACME_34.evtx": [],
+    "Sysmon_UACME_36_FileCreate.evtx": [],
+    "Sysmon_UACME_37_FileCreate.evtx": [],
+    "Sysmon_UACME_38.evtx": [],
+    "Sysmon_UACME_39.evtx": [],
+    "Sysmon_UACME_41.evtx": [],
+    "Sysmon_UACME_43.evtx": [],
+    "Sysmon_UACME_45.evtx": [],
+    "Sysmon_UACME_53.evtx": [],
+    "Sysmon_UACME_54.evtx": [],
+    "Sysmon_UACME_56.evtx": [],
+    "Sysmon_uacme_58.evtx": [],
+    "Sysmon_UACME_63.evtx": [],
+    "Sysmon_UACME_64.evtx": [],
+    "System_7045_namedpipe_privesc.evtx": [
+      "Windows Service Installed"
+    ],
+    "UACME_59_Sysmon.evtx": [],
+    "UACME_61_Changepk.evtx": [],
+    "win10_4703_SeDebugPrivilege_enabled.evtx": [],
+    "loghub_OpenSSH_2k": [
+      "Invalid User SSH"
+    ]
+  }
+}

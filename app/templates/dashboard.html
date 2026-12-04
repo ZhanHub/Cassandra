@@ -1,269 +1,308 @@
 {% extends "base.html" %}
 
-{% block title %}Обзор – Phantom{% endblock %}
+{% block title %}{{ t('Обзор') }} – Cassandra{% endblock %}
+
+{% block extra_head %}
+<style>
+    .stat-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; }
+    .stat { padding: 12px 16px; border-right: 1px solid var(--line); min-width: 0; }
+    .stat:last-child { border-right: 0; }
+    .stat a { color: inherit; display: block; }
+    .stat-label { color: var(--muted); font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-size: 1.45rem; font-weight: 600; color: #F3F5FA; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .stat-note { color: var(--faint); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-note .bad { color: #FF8F98; }
+    .stat-note .warn { color: #FFBB7A; }
+    .chart-card { display: flex; flex-direction: column; }
+    .chart-card .card-body { flex: 1; display: flex; }
+    .chart-box { position: relative; flex: 1; min-height: 200px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .panel-head a { font-size: 0.76rem; font-weight: 500; }
+    .legend { display: flex; gap: 14px; color: var(--muted); font-size: 0.74rem; font-weight: 400; }
+    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .sev-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-3); margin: 4px 0 12px; }
+    .sev-bar span { display: block; height: 100%; }
+    .sev-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.82rem; }
+    .sev-row b { font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+    .bar-list { list-style: none; padding: 0; margin: 0; }
+    .bar-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 0; font-size: 0.8rem; }
+    .bar-list .track { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+    .bar-list .track span { display: block; height: 100%; background: var(--accent); opacity: 0.75; }
+    .bar-list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-list .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .empty { color: var(--faint); font-size: 0.8rem; padding: 14px 0; text-align: center; }
+    .mono { font-family: var(--mono); }
+    .onboarding { display: none; margin-bottom: 16px; }
+    .onboarding.show { display: block; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+    .step-mark { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.78rem; background: var(--surface-3); color: var(--muted); }
+    .step.done .step-mark { background: rgba(86, 197, 150, 0.18); color: var(--low); }
+    .step b { display: block; color: #F3F5FA; font-weight: 600; margin-bottom: 2px; }
+    .step p { margin: 0 0 8px; color: var(--muted); font-size: 0.78rem; }
+    .step.done .btn { display: none; }
+    @media (max-width: 991px) { .steps { grid-template-columns: 1fr; } }
+    @media (max-width: 1199px) { .stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stat:nth-child(3) { border-right: 0; } .stat:nth-child(-n+3) { border-bottom: 1px solid var(--line); } }
+    @media (max-width: 575px) { .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat { border-right: 0 !important; border-bottom: 1px solid var(--line); } }
+</style>
+{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Обзор</h2>
-<p class="text-secondary mb-4">
-    Сводка в реальном времени — события, тревоги и важность по всей телеметрии.
-</p>
+<div class="page-head">
+    <div>
+        <h2>{{ t('Обзор') }}</h2>
+        <p>{{ t('Состояние инфраструктуры за последние 24 часа') }}</p>
+    </div>
+    <span class="text-secondary small" id="updated-at"></span>
+</div>
+
+<section class="card-soc onboarding" id="onboarding" aria-label="{{ t('Первые шаги') }}">
+    <div class="card-soc-header panel-head">
+        <span>{{ t('Первые шаги') }}</span>
+        <button type="button" class="btn btn-sm btn-outline-light" id="onboarding-hide">{{ t('Скрыть') }}</button>
+    </div>
+    <div class="card-body">
+        <div class="steps">
+            <div class="step" data-step="agent">
+                <span class="step-mark">1</span>
+                <div><b>{{ t('Подключите устройство') }}</b><p>{{ t('Выдайте токен и запустите агент на компьютере или сервере. События пойдут сами.') }}</p>
+                <a href="/agents" class="btn btn-sm btn-primary">{{ t('Подключить') }}</a></div>
+            </div>
+            <div class="step" data-step="service">
+                <span class="step-mark">2</span>
+                <div><b>{{ t('Добавьте сайт или сервис') }}</b><p>{{ t('Cassandra будет проверять его каждую минуту и сообщит, если он упадёт.') }}</p>
+                <a href="/uptime" class="btn btn-sm btn-primary">{{ t('Добавить') }}</a></div>
+            </div>
+            <div class="step" data-step="demo">
+                <span class="step-mark">3</span>
+                <div><b>{{ t('Посмотрите атаку на примере') }}</b><p>{{ t('Загрузите готовый журнал атаки и увидите, как появляются тревоги.') }}</p>
+                <a href="/import?sample=mixed_incident.log" class="btn btn-sm btn-primary">{{ t('Открыть пример') }}</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stat-strip" aria-label="{{ t('Ключевые показатели') }}">
+    <div class="stat"><a href="/alerts">
+        <div class="stat-label">{{ t('Открытые тревоги') }}</div>
+        <div class="stat-value" id="kpi-alerts">—</div>
+        <div class="stat-note" id="kpi-alerts-note">&nbsp;</div>
+    </a></div>
+    <div class="stat"><a href="/events">
+        <div class="stat-label">{{ t('События за 24 ч') }}</div>
+        <div class="stat-value" id="kpi-events">—</div>
+        <div class="stat-note" id="kpi-events-note">&nbsp;</div>
+    </a></div>
+    <div class="stat">
+        <div class="stat-label">{{ t('Поток') }}</div>
+        <div class="stat-value" id="kpi-eps">—</div>
+        <div class="stat-note">{{ t('событий в секунду') }}</div>
+    </div>
+    <div class="stat"><a href="/agents">
+        <div class="stat-label">{{ t('Агенты онлайн') }}</div>
+        <div class="stat-value" id="kpi-agents">—</div>
+        <div class="stat-note" id="kpi-agents-note">&nbsp;</div>
+    </a></div>
+    <div class="stat"><a href="/uptime">
+        <div class="stat-label">{{ t('Сервисы работают') }}</div>
+        <div class="stat-value" id="kpi-services">—</div>
+        <div class="stat-note" id="kpi-services-note">&nbsp;</div>
+    </a></div>
+    <div class="stat"><a href="/blocks">
+        <div class="stat-label">{{ t('Блокировки') }}</div>
+        <div class="stat-value" id="kpi-blocks">—</div>
+        <div class="stat-note" id="kpi-blocks-note">&nbsp;</div>
+    </a></div>
+</section>
 
 <div class="row g-3 mb-3">
-    <div class="col-md-3">
-        <div class="card card-soc h-100">
-            <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Всего событий</h6>
-                <div class="h3 mb-0" id="stat-total-events">–</div>
+    <div class="col-12 col-xl-8">
+        <div class="card-soc chart-card h-100">
+            <div class="card-soc-header panel-head">
+                <span>{{ t('Активность за 24 часа') }}</span>
+                <span class="legend"><span><i style="background: var(--accent)"></i>{{ t('События') }}</span><span><i style="background: var(--crit)"></i>{{ t('Тревоги') }}</span></span>
             </div>
+            <div class="card-body"><div class="chart-box"><canvas id="activityChart" aria-label="{{ t('Активность за 24 часа') }}"></canvas></div></div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-soc h-100">
+    <div class="col-12 col-xl-4">
+        <div class="card-soc h-100">
+            <div class="card-soc-header panel-head"><span>{{ t('Открытые тревоги по важности') }}</span><a href="/alerts">{{ t('Все тревоги') }}</a></div>
             <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Открытые тревоги</h6>
-                <div class="h3 mb-0" id="stat-open-alerts">–</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card card-soc h-100">
-            <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">Событий за минуту</h6>
-                <div class="h3 mb-0" id="stat-last-minute">–</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card card-soc h-100">
-            <div class="card-body">
-                <h6 class="text-secondary text-uppercase small mb-1">EPS (событий/сек)</h6>
-                <div class="h3 mb-0" id="stat-eps">–</div>
+                <div class="sev-bar" id="sev-bar"></div>
+                <div class="sev-row"><span><span class="dot" style="background: var(--crit)"></span>{{ t('Критические') }}</span><b id="sev-high">0</b></div>
+                <div class="sev-row"><span><span class="dot" style="background: var(--high)"></span>{{ t('Средние') }}</span><b id="sev-medium">0</b></div>
+                <div class="sev-row"><span><span class="dot" style="background: var(--low)"></span>{{ t('Информационные (ML)') }}</span><b id="sev-low">0</b></div>
+                <div class="text-secondary small mt-3 mb-1">{{ t('Типы событий') }}</div>
+                <ul class="bar-list" id="types-list"></ul>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-md-6">
-        <div class="card card-soc h-100">
-            <div class="card-header card-soc-header">
-                Распределение по важности
-            </div>
-            <div class="card-body">
-                <canvas id="severityChart" height="140"></canvas>
+    <div class="col-12 col-xl-8">
+        <div class="card-soc h-100">
+            <div class="card-soc-header panel-head"><span>{{ t('Последние тревоги') }}</span><a href="/alerts">{{ t('Открыть список') }}</a></div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>{{ t('Время') }}</th><th>{{ t('Правило') }}</th><th>MITRE</th><th>{{ t('Важность') }}</th><th>{{ t('Статус') }}</th></tr></thead>
+                    <tbody id="alerts-tbody"><tr><td colspan="6" class="empty">{{ t('Загрузка…') }}</td></tr></tbody>
+                </table>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card card-soc h-100">
-            <div class="card-header card-soc-header">
-                Топ типов событий
-            </div>
-            <div class="card-body">
-                <canvas id="typeChart" height="140"></canvas>
-            </div>
+    <div class="col-12 col-xl-4">
+        <div class="card-soc h-100">
+            <div class="card-soc-header"><span>{{ t('Самые активные источники') }}</span></div>
+            <div class="card-body"><ul class="bar-list" id="sources-list"></ul></div>
         </div>
     </div>
 </div>
 
-<div class="row g-3 mb-3">
-    <div class="col-md-6">
-        <div class="card card-soc h-100">
-            <div class="card-header card-soc-header">
-                Топ IP-источников (за 10 мин)
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-dark-soc mb-0">
-                        <thead>
-                        <tr>
-                            <th>IP источника</th>
-                            <th>Событий</th>
-                        </tr>
-                        </thead>
-                        <tbody id="top-src-tbody">
-                        <tr>
-                            <td colspan="2" class="text-center text-secondary py-3">
-                                Пока нет данных.
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="card card-soc h-100">
-            <div class="card-header card-soc-header">
-                Последние события
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-dark-soc mb-0">
-                        <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Время</th>
-                            <th>Источник</th>
-                            <th>Хост</th>
-                            <th>Тип</th>
-                            <th>Важн.</th>
-                        </tr>
-                        </thead>
-                        <tbody id="latest-events-tbody">
-                        <tr>
-                            <td colspan="6" class="text-center text-secondary py-3">
-                                Пока нет данных.
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<div class="card-soc">
+    <div class="card-soc-header panel-head"><span>{{ t('Последние события') }}</span><a href="/events">{{ t('Вся лента') }}</a></div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>#</th><th>{{ t('Время') }}</th><th>{{ t('Источник') }}</th><th>{{ t('Хост') }}</th><th>IP</th><th>{{ t('Тип события') }}</th><th>{{ t('Важность') }}</th></tr></thead>
+            <tbody id="events-tbody"><tr><td colspan="7" class="empty">{{ t('Загрузка…') }}</td></tr></tbody>
+        </table>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-    const SOC_PALETTE = {
-        low: '#37D67A',
-        med: '#F5B544',
-        high: '#FF5470',
-        accent: '#2BE5D0',
-        accent2: '#6E8BFF',
-        text: '#8A94A6',
-        grid: 'rgba(150, 178, 214, 0.06)',
-        surface: '#070A0F'
+(function () {
+    const REFRESH_MS = 10000;
+    const css = getComputedStyle(document.documentElement);
+    const color = name => css.getPropertyValue(name).trim();
+    const LABELS = {
+        high: "{{ t('Крит.') }}", medium: "{{ t('Средн.') }}", low: "{{ t('Низк.') }}",
+        open: "{{ t('Открыта') }}", closed: "{{ t('Закрыта') }}", empty: "{{ t('Пока нет данных.') }}",
+        crit: "{{ t('критических') }}", services_down: "{{ t('недоступно') }}", suggested: "{{ t('предложено') }}",
+        never: "{{ t('нет устройств') }}", all_events: "{{ t('всего') }}", updated: "{{ t('Обновлено') }}",
     };
+    let chart = null;
 
-    Chart.defaults.color = SOC_PALETTE.text;
-    Chart.defaults.font.family = "'IBM Plex Mono', ui-monospace, monospace";
-    Chart.defaults.font.size = 11;
+    const esc = value => {
+        const div = document.createElement("div");
+        div.textContent = value == null ? "" : String(value);
+        return div.innerHTML;
+    };
+    const fmt = n => Number(n || 0).toLocaleString("ru-RU");
+    const level = sev => sev >= 7 ? "high" : sev >= 4 ? "medium" : "low";
+    const badge = sev => {
+        const lvl = level(Number(sev) || 1);
+        const cls = {high: "badge-sev-high", medium: "badge-sev-med", low: "badge-sev-low"}[lvl];
+        return `<span class="badge ${cls}">${LABELS[lvl]} ${esc(sev)}</span>`;
+    };
+    const set = (id, html) => { document.getElementById(id).innerHTML = html; };
 
-    const REFRESH_MS = 30000;
-    let severityChart = null;
-    let typeChart = null;
-
-    async function loadDashboardStats() {
-        try {
-            const resp = await fetch('/api/dashboard_stats');
-            if (!resp.ok) return;
-            const data = await resp.json();
-            updateStats(data);
-            updateSeverityChart(data);
-            updateTypeChart(data);
-            updateTopSrcTable(data);
-            updateLatestEventsTable(data);
-        } catch (e) {
-            console.error('Ошибка загрузки статистики', e);
-        }
+    function barList(id, items, nameKey, mono) {
+        if (!items.length) { set(id, `<li class="empty">${LABELS.empty}</li>`); return; }
+        const max = Math.max(...items.map(i => i.count));
+        set(id, items.map(i => `<li><span class="name ${mono ? "mono" : ""}">${esc(i[nameKey])}</span><span class="count">${fmt(i.count)}</span><span class="track"><span style="width:${Math.max(4, i.count / max * 100)}%"></span></span></li>`).join(""));
     }
 
-    function updateStats(data) {
-        document.getElementById('stat-total-events').innerText = data.total_events;
-        document.getElementById('stat-open-alerts').innerText = data.open_alerts;
-        document.getElementById('stat-last-minute').innerText = data.last_minute_events;
-        document.getElementById('stat-eps').innerText = data.eps.toFixed(2);
-    }
-
-    function updateSeverityChart(data) {
-        const ctx = document.getElementById('severityChart').getContext('2d');
-        const sev = data.severity || {low: 0, medium: 0, high: 0};
-        const chartData = {
-            labels: ['Низкая', 'Средняя', 'Высокая'],
-            datasets: [{
-                label: 'События',
-                data: [sev.low, sev.medium, sev.high],
-                backgroundColor: [SOC_PALETTE.low, SOC_PALETTE.med, SOC_PALETTE.high],
-                borderRadius: 6,
-                borderSkipped: false,
-                maxBarThickness: 64
-            }]
+    function renderChart(timeline) {
+        const data = {
+            labels: timeline.labels,
+            datasets: [
+                {type: "bar", label: "events", data: timeline.events, backgroundColor: "rgba(140, 158, 255, 0.55)", hoverBackgroundColor: color("--accent"), borderRadius: 3, yAxisID: "y", order: 2},
+                {type: "line", label: "alerts", data: timeline.alerts, borderColor: color("--crit"), backgroundColor: color("--crit"), pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, tension: 0.35, yAxisID: "y1", order: 1},
+            ],
         };
-
-        if (severityChart) {
-            severityChart.data = chartData;
-            severityChart.update('none');
-            return;
-        }
-        severityChart = new Chart(ctx, {
-            type: 'bar',
-            data: chartData,
+        if (chart) { chart.data = data; chart.update("none"); return; }
+        const grid = color("--line");
+        const tick = {color: color("--faint"), font: {family: "Golos Text", size: 11}};
+        chart = new Chart(document.getElementById("activityChart"), {
+            data,
             options: {
-                plugins: {legend: {display: false}, tooltip: {enabled: true}},
+                maintainAspectRatio: false, animation: false, interaction: {mode: "index", intersect: false},
+                plugins: {legend: {display: false}, tooltip: {backgroundColor: color("--surface-3"), borderColor: color("--line-strong"), borderWidth: 1, titleColor: "#F3F5FA", bodyColor: color("--text")}},
                 scales: {
-                    x: {ticks: {color: SOC_PALETTE.text}, grid: {display: false}},
-                    y: {ticks: {color: SOC_PALETTE.text, precision: 0}, grid: {color: SOC_PALETTE.grid}, border: {display: false}, beginAtZero: true}
-                }
-            }
+                    x: {grid: {display: false}, ticks: {...tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 12}},
+                    y: {beginAtZero: true, grid: {color: grid}, border: {display: false}, ticks: {...tick, maxTicksLimit: 4}},
+                    y1: {beginAtZero: true, position: "right", grid: {display: false}, border: {display: false}, ticks: {...tick, maxTicksLimit: 4, precision: 0}},
+                },
+            },
         });
     }
 
-    function updateTypeChart(data) {
-        const ctx = document.getElementById('typeChart').getContext('2d');
-        const items = data.top_event_types || [];
-        const chartData = {
-            labels: items.map(x => x.event_type),
-            datasets: [{
-                label: 'События',
-                data: items.map(x => x.count),
-                backgroundColor: [SOC_PALETTE.accent, SOC_PALETTE.accent2, SOC_PALETTE.med, SOC_PALETTE.low, SOC_PALETTE.high],
-                borderColor: SOC_PALETTE.surface,
-                borderWidth: 3,
-                hoverOffset: 6
-            }]
-        };
+    function render(d) {
+        const sev = d.open_by_severity;
+        set("kpi-alerts", fmt(d.open_alerts));
+        set("kpi-alerts-note", sev.high ? `<span class="bad">${fmt(sev.high)} ${LABELS.crit}</span>` : "&nbsp;");
+        set("kpi-events", fmt(d.events_24h));
+        set("kpi-events-note", `${LABELS.all_events} ${fmt(d.total_events)}`);
+        set("kpi-eps", d.eps.toLocaleString("ru-RU"));
+        set("kpi-agents", d.agents.total ? `${d.agents.online}<span class="text-secondary"> / ${d.agents.total}</span>` : "0");
+        set("kpi-agents-note", d.agents.total ? (d.agents.total - d.agents.online ? `<span class="warn">${d.agents.total - d.agents.online} offline</span>` : "&nbsp;") : LABELS.never);
+        set("kpi-services", d.services.total ? `${d.services.up}<span class="text-secondary"> / ${d.services.total}</span>` : "—");
+        set("kpi-services-note", d.services.down ? `<span class="bad">${d.services.down} ${LABELS.services_down}</span>` : "&nbsp;");
+        set("kpi-blocks", fmt(d.blocks.active));
+        set("kpi-blocks-note", d.blocks.suggested ? `<span class="warn">${d.blocks.suggested} ${LABELS.suggested}</span>` : "&nbsp;");
 
-        if (typeChart) {
-            typeChart.data = chartData;
-            typeChart.update('none');
-            return;
-        }
-        typeChart = new Chart(ctx, {
-            type: 'doughnut',
-            data: chartData,
-            options: {
-                cutout: '64%',
-                plugins: {
-                    legend: {position: 'bottom', labels: {color: SOC_PALETTE.text, usePointStyle: true, pointStyle: 'circle', padding: 16, boxWidth: 8}}
-                }
-            }
+        const total = sev.high + sev.medium + sev.low;
+        set("sev-bar", total ? [["high", "--crit"], ["medium", "--high"], ["low", "--low"]].map(([k, c]) => `<span style="width:${sev[k] / total * 100}%;background:var(${c})"></span>`).join("") : "");
+        ["high", "medium", "low"].forEach(k => set(`sev-${k}`, fmt(sev[k])));
+
+        barList("types-list", d.top_event_types, "event_type", false);
+        barList("sources-list", d.top_src_ips, "src_ip", true);
+
+        set("alerts-tbody", d.recent_alerts.length ? d.recent_alerts.map(a => `
+            <tr onclick="location.href='/alerts/${encodeURIComponent(a.id)}'" style="cursor:pointer">
+                <td class="text-secondary">${esc(a.id)}</td><td class="text-secondary">${esc(a.created_at)}</td>
+                <td class="fw-semibold">${esc(a.rule)}</td><td><code>${esc(a.technique || "—")}</code></td>
+                <td>${badge(a.severity)}</td>
+                <td><span class="${a.status === "open" ? "status-pill-open" : "status-pill-closed"}">${a.status === "open" ? LABELS.open : LABELS.closed}</span></td>
+            </tr>`).join("") : `<tr><td colspan="6" class="empty">${LABELS.empty}</td></tr>`);
+
+        set("events-tbody", d.latest_events.length ? d.latest_events.map(e => `
+            <tr onclick="location.href='/events/${encodeURIComponent(e.id)}'" style="cursor:pointer">
+                <td class="text-secondary">${esc(e.id)}</td><td class="text-secondary">${esc(e.timestamp)}</td>
+                <td>${esc(e.source)}</td><td>${esc(e.host)}</td><td><code>${esc(e.src_ip || "—")}</code></td>
+                <td>${esc(e.event_type)}</td><td>${badge(e.severity)}</td>
+            </tr>`).join("") : `<tr><td colspan="7" class="empty">${LABELS.empty}</td></tr>`);
+
+        renderOnboarding(d.onboarding);
+        renderChart(d.timeline);
+        set("updated-at", `${LABELS.updated} ${new Date().toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit", second: "2-digit"})}`);
+    }
+
+    function renderOnboarding(state) {
+        const box = document.getElementById("onboarding");
+        let hidden = false;
+        try { hidden = localStorage.getItem("cassandra.onboarding.hidden") === "1"; } catch (e) {}
+        const steps = box.querySelectorAll(".step");
+        steps.forEach(step => {
+            const done = Boolean(state[step.dataset.step]);
+            step.classList.toggle("done", done);
+            const mark = step.querySelector(".step-mark");
+            mark.textContent = done ? "✓" : mark.dataset.n;
         });
+        const allDone = Object.values(state).every(Boolean);
+        box.classList.toggle("show", !hidden && !allDone);
     }
 
-    function updateTopSrcTable(data) {
-        const tbody = document.getElementById('top-src-tbody');
-        const items = data.top_src_ips || [];
-        if (items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="2" class="text-center text-secondary py-3">Пока нет данных.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = items.map(row => `<tr><td>${row.src_ip}</td><td>${row.count}</td></tr>`).join('');
-    }
-
-    function updateLatestEventsTable(data) {
-        const tbody = document.getElementById('latest-events-tbody');
-        const items = data.latest_events || [];
-        if (items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-3">Пока нет данных.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = items.map(e => {
-            const sev = e.severity || 1;
-            let label = 'Низк.', cls = 'badge-sev-low';
-            if (sev >= 7) { label = 'Крит.'; cls = 'badge-sev-high'; }
-            else if (sev >= 4) { label = 'Средн.'; cls = 'badge-sev-med'; }
-            const time = e.timestamp ? e.timestamp.replace('T', ' ').substring(0, 19) : '';
-            return `<tr><td>${e.id}</td><td>${time}</td><td>${e.source || ''}</td><td>${e.host || ''}</td><td>${e.event_type || ''}</td><td><span class="badge ${cls}">${label} (${sev})</span></td></tr>`;
-        }).join('');
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        loadDashboardStats();
-        setInterval(loadDashboardStats, REFRESH_MS);
+    document.querySelectorAll(".step-mark").forEach(mark => { mark.dataset.n = mark.textContent; });
+    document.getElementById("onboarding-hide").addEventListener("click", () => {
+        try { localStorage.setItem("cassandra.onboarding.hidden", "1"); } catch (e) {}
+        document.getElementById("onboarding").classList.remove("show");
     });
+
+    async function load() {
+        try {
+            const res = await fetch("/api/dashboard_stats");
+            if (res.ok) render(await res.json());
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    load();
+    setInterval(load, REFRESH_MS);
+})();
 </script>
 {% endblock %}

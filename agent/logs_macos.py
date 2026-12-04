@@ -8,11 +8,16 @@ from .client import HOSTNAME
 
 PREDICATE = (
     'process == "sshd" OR process == "sudo" OR process == "su" '
+    'OR process == "loginwindow" OR process == "logind" '
     'OR process == "screensharingd" OR process == "socketfilterfw" '
     'OR (process == "opendirectoryd" AND eventMessage CONTAINS[c] "authentic") '
     'OR (eventMessage CONTAINS[c] "Failed password") '
     'OR (eventMessage CONTAINS[c] "authentication failure") '
-    'OR (eventMessage CONTAINS[c] "invalid credentials")'
+    'OR (eventMessage CONTAINS[c] "invalid credentials") '
+    'OR (eventMessage CONTAINS[c] "session opened") '
+    'OR (eventMessage CONTAINS[c] "session closed") '
+    'OR (eventMessage CONTAINS[c] "screen lock") '
+    'OR (eventMessage CONTAINS[c] "unlock")'
 )
 
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
@@ -20,6 +25,10 @@ SSH_FROM = re.compile(r"from\s+(\d{1,3}(?:\.\d{1,3}){3})")
 SSH_USER = re.compile(r"for\s+(?:invalid user\s+)?(\S+)")
 FAILURE_RE = re.compile(
     r"\b(fail(?:ed|ure)?|denied|incorrect|refused|invalid (?:user|credentials|password|login))\b",
+    re.IGNORECASE,
+)
+AUTH_CONTEXT_RE = re.compile(
+    r"\b(auth\w*|login|logon|sign[\s-]?in|password|credential|account|sshd?|sudo|su)\b",
     re.IGNORECASE,
 )
 
@@ -48,20 +57,61 @@ def _classify(process: str, message: str) -> str:
             return "login_success"
         if "failed password" in low or failed:
             return "ssh_failed"
+        if "session opened" in low:
+            return "session_start"
+        if "session closed" in low:
+            return "session_end"
+        if "disconnect" in low or "connection closed" in low:
+            return "ssh_disconnect"
         return "ssh_activity"
+
     if process in ("sudo", "su"):
         if "command=" in low:
             return "sudo_exec"
-        return "sudo_failed" if failed else "sudo_session"
+        if "session opened" in low:
+            return "sudo_session"
+        if "incorrect password" in low or failed:
+            return "sudo_failed"
+        return "sudo_session"
+
     if process in ("opendirectoryd", "securityd", "coreauthd", "authd"):
-        return "auth_failed" if failed else "auth_event"
+        if failed:
+            return "auth_failed"
+        if "succeeded" in low or "accepted" in low or "valid" in low:
+            return "auth_success"
+        return "auth_event"
+
     if process in ("logind", "loginwindow"):
+        if "unlock" in low:
+            return "screen_unlock"
+        if "screen lock" in low or "locked" in low:
+            return "screen_lock"
+        if "session opened" in low or "login" in low:
+            return "login_success"
+        if "session closed" in low or "logout" in low:
+            return "logout"
         return "session_event"
+
+    if process == "tccd":
+        return "privacy_access"  # доступ к камере/микрофону/файлам (TCC)
+
     if process == "socketfilterfw":
         return "firewall_denied" if failed else "firewall_event"
+
     if process == "screensharingd":
-        return "screen_share_failed" if failed else "screen_share"
-    return "auth_failed" if failed else "system_log"
+        if failed:
+            return "screen_share_failed"
+        return "screen_share"
+
+    # вне auth-процессов слово "fail/error" само по себе не означает провал входа
+    if failed and AUTH_CONTEXT_RE.search(message):
+        return "auth_failed"
+    if "unlock" in low:
+        return "screen_unlock"
+    if "screen lock" in low:
+        return "screen_lock"
+    # не удалось распознать — помечаем как неизвестное (англ., для классификатора)
+    return "unknown"
 
 
 def _to_event(entry: dict) -> dict | None:

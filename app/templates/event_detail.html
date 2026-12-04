@@ -1,81 +1,146 @@
 {% extends "base.html" %}
 
-{% block title %}Событие #{{ event.id }} – Phantom{% endblock %}
+{% block title %}Событие #{{ event.id }} – Cassandra{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center mb-3">
-    <a href="/events" class="btn btn-sm btn-outline-light me-3">
-        <i class="fa fa-arrow-left me-1"></i> К событиям
+<div class="d-flex align-items-center mb-4 flex-wrap gap-2">
+    <a href="/events" class="btn btn-sm btn-outline-light me-2">
+        <i class="fa fa-arrow-left me-1"></i> {{ t('К событиям') }}
     </a>
     <div>
         <h2 class="mb-1">Событие #{{ event.id }}</h2>
         <div class="text-secondary small">
-            {{ event.timestamp }} • {{ event.event_type }}
+            {{ event.timestamp | almaty }} · {{ event.source }}
         </div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="fw-semibold">{{ event.event_type }}</span>
+        {% if event.severity >= 7 %}
+            <span class="badge badge-sev-high">Критично ({{ event.severity }})</span>
+        {% elif event.severity >= 4 %}
+            <span class="badge badge-sev-med">Средне ({{ event.severity }})</span>
+        {% else %}
+            <span class="badge badge-sev-low">Низко ({{ event.severity }})</span>
+        {% endif %}
     </div>
 </div>
 
 <div class="row g-4">
-    <div class="col-12 col-xl-6">
-        <div class="card card-soc mb-4">
+    <!-- Разобранные поля -->
+    <div class="col-12 col-xl-5">
+        <div class="card card-soc">
             <div class="card-header card-soc-header">
-                <h5 class="mb-0">Сводка по событию</h5>
+                <h5 class="mb-0">{{ t('Разобранные поля') }}</h5>
             </div>
             <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">ID</dt>
-                    <dd class="col-sm-8">{{ event.id }}</dd>
+                <div class="field-grid">
+                    <div class="field-key">ID</div>
+                    <div class="field-val mono">{{ event.id }}</div>
 
-                    <dt class="col-sm-4">Время</dt>
-                    <dd class="col-sm-8">{{ event.timestamp }}</dd>
+                    <div class="field-key">{{ t('Время (Алматы)') }}</div>
+                    <div class="field-val">{{ event.timestamp | almaty }}</div>
 
-                    <dt class="col-sm-4">Источник</dt>
-                    <dd class="col-sm-8">{{ event.source }}</dd>
+                    <div class="field-key">{{ t('Источник') }}</div>
+                    <div class="field-val">{{ event.source or '—' }}</div>
 
-                    <dt class="col-sm-4">Хост</dt>
-                    <dd class="col-sm-8">{{ event.host }}</dd>
+                    <div class="field-key">{{ t('Хост') }}</div>
+                    <div class="field-val">{{ event.host or '—' }}</div>
 
-                    <dt class="col-sm-4">Пользователь</dt>
-                    <dd class="col-sm-8">{{ event.user }}</dd>
+                    <div class="field-key">{{ t('Пользователь') }}</div>
+                    <div class="field-val">{{ event.user or '—' }}</div>
 
-                    <dt class="col-sm-4">Src IP</dt>
-                    <dd class="col-sm-8">{{ event.src_ip or '-' }}</dd>
+                    <div class="field-key">Src IP</div>
+                    <div class="field-val mono">{{ event.src_ip or '—' }}</div>
 
-                    <dt class="col-sm-4">Dst IP</dt>
-                    <dd class="col-sm-8">{{ event.dst_ip or '-' }}</dd>
+                    <div class="field-key">Dst IP</div>
+                    <div class="field-val mono">{{ event.dst_ip or '—' }}</div>
 
-                    <dt class="col-sm-4">Тип</dt>
-                    <dd class="col-sm-8">{{ event.event_type }}</dd>
-
-                    <dt class="col-sm-4">Важность</dt>
-                    <dd class="col-sm-8">
-                        {% if event.severity >= 7 %}
-                            <span class="badge badge-sev-high">Крит. ({{ event.severity }})</span>
-                        {% elif event.severity >= 4 %}
-                            <span class="badge badge-sev-med">Средн. ({{ event.severity }})</span>
+                    <div class="field-key">{{ t('Тип события') }}</div>
+                    <div class="field-val">
+                        {% if event.event_type == 'unknown' %}
+                            <span class="badge badge-sev-low">unknown</span>
                         {% else %}
-                            <span class="badge badge-sev-low">Низк. ({{ event.severity }})</span>
+                            <span class="fw-semibold">{{ event.event_type }}</span>
                         {% endif %}
-                    </dd>
-                </dl>
-            </div>
-        </div>
-    </div>
+                    </div>
 
-    <div class="col-12 col-xl-6">
-        <div class="card card-soc mb-4">
-            <div class="card-header card-soc-header">
-                <h5 class="mb-0">Сырые данные</h5>
-            </div>
-            <div class="card-body">
-                <div class="code-box mb-3">{{ event.raw or '—' }}</div>
-
-                <h6 class="mb-2">Доп. поля (JSON)</h6>
-                <div class="code-box">
-                    <pre>{{ event.extra | tojson(indent=2) }}</pre>
+                    <div class="field-key">{{ t('Важность') }}</div>
+                    <div class="field-val">
+                        {% if event.severity >= 7 %}
+                            <span class="badge badge-sev-high">{{ event.severity }} / 10</span>
+                        {% elif event.severity >= 4 %}
+                            <span class="badge badge-sev-med">{{ event.severity }} / 10</span>
+                        {% else %}
+                            <span class="badge badge-sev-low">{{ event.severity }} / 10</span>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Сырые данные -->
+    <div class="col-12 col-xl-7">
+        <div class="card card-soc mb-4">
+            <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ t('Сырые данные') }}</h5>
+                <span class="text-secondary small">{{ t('как пришло от источника') }}</span>
+            </div>
+            <div class="card-body">
+                <div class="code-box raw-full">{{ event.raw or '— текст события отсутствует —' }}</div>
+            </div>
+        </div>
+
+        <div class="card card-soc">
+            <div class="card-header card-soc-header">
+                <h5 class="mb-0">{{ t('Дополнительные поля') }}</h5>
+            </div>
+            <div class="card-body">
+                {% if event.extra %}
+                    <div class="field-grid">
+                        {% for k, v in event.extra.items() %}
+                            <div class="field-key">{{ k }}</div>
+                            <div class="field-val mono">{{ v if v is not none else '—' }}</div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">{{ t('Дополнительных полей нет.') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+    .field-grid {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0;
+    }
+    .field-key {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        padding: 0.6rem 1.2rem 0.6rem 0;
+        border-bottom: 1px solid rgba(150,178,214,0.06);
+        white-space: nowrap;
+    }
+    .field-val {
+        color: var(--text);
+        padding: 0.6rem 0;
+        border-bottom: 1px solid rgba(150,178,214,0.06);
+        word-break: break-word;
+    }
+    .field-val.mono { font-family: var(--mono); font-size: 0.85rem; }
+    .field-grid > .field-key:last-of-type,
+    .field-grid > .field-val:last-of-type { border-bottom: none; }
+    .raw-full {
+        max-height: 360px;
+        overflow: auto;
+        line-height: 1.7;
+        font-size: 0.82rem;
+    }
+</style>
 {% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Агенты – Cassandra{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>{{ t('Агенты и устройства') }}</h2>
+        <p>{{ t('Агент присылает журналы, соединения и нагрузку устройства. Если он замолчит, появится тревога.') }}</p>
+    </div>
+</div>
+
+{% if new_token %}
+<div class="card card-soc mb-4 border-warning">
+    <div class="card-header card-soc-header"><h5 class="mb-0">Агент «{{ new_agent.name }}» создан</h5></div>
+    <div class="card-body">
+        <p class="mb-2">{{ t('Токен показывается') }} <strong>{{ t('один раз') }}</strong>. В базе хранится только его хеш.</p>
+        <div class="code-box mb-3"><code id="agent-token">{{ new_token }}</code></div>
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="small text-secondary mb-1">Linux (root, systemd)</div>
+                <pre class="code-box small mb-0">sudo PHANTOM_SERVER={{ server_url }} \
+     PHANTOM_AGENT_TOKEN={{ new_token }} \
+     ./agent/install/install-linux.sh</pre>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="small text-secondary mb-1">{{ t('Windows (PowerShell от администратора)') }}</div>
+                <pre class="code-box small mb-0">.\agent\install\install-windows.ps1 `
+  -Server {{ server_url }} `
+  -Token {{ new_token }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card card-soc mb-4">
+    <div class="card-header card-soc-header"><h5 class="mb-0">{{ t('Добавить устройство') }}</h5></div>
+    <div class="card-body">
+        <form method="post" action="/agents" class="d-flex flex-wrap gap-2">
+            <input name="name" class="form-control" style="max-width:320px" placeholder="Например: web-server-1 или ноутбук бухгалтерии" required maxlength="100">
+            <button class="btn btn-primary"><i class="fa fa-plus me-1"></i> {{ t('Выдать токен') }}</button>
+        </form>
+    </div>
+</div>
+
+<div class="card card-soc">
+    <div class="card-header card-soc-header d-flex justify-content-between"><span>{{ t('Устройства') }}</span><span class="text-secondary small">Всего: {{ agents|length }}</span></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-dark-soc table-hover mb-0 align-middle">
+            <thead><tr><th>{{ t('Имя') }}</th><th>{{ t('Состояние') }}</th><th>{{ t('Хост / ОС') }}</th><th>IP</th><th>CPU</th><th>RAM</th><th>{{ t('Диск') }}</th><th>{{ t('Последний пульс') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for row in agents %}{% set a = row.agent %}{% set m = a.metrics or {} %}
+            <tr>
+                <td class="fw-semibold">{{ a.name }}<div class="small text-secondary">{{ a.token_hint }}…</div></td>
+                <td>
+                    {% if a.revoked %}<span class="badge bg-secondary">{{ t('отозван') }}</span>
+                    {% elif row.online %}<span class="badge badge-sev-low">{{ t('онлайн') }}</span>
+                    {% elif a.status == 'silent' %}<span class="badge badge-sev-high">{{ t('молчит') }}</span>
+                    {% else %}<span class="badge bg-secondary">{{ t('ещё не подключался') }}</span>{% endif %}
+                </td>
+                <td class="small">{{ a.hostname or '—' }}<div class="text-secondary">{{ a.os or '' }}</div></td>
+                <td class="small">{{ a.last_ip or '—' }}</td>
+                {% for key in ['cpu_percent', 'memory_percent', 'disk_percent'] %}
+                <td class="small {% if (m.get(key) or 0) >= 90 %}text-danger fw-semibold{% endif %}">{% if m.get(key) is not none %}{{ m.get(key) }}%{% else %}—{% endif %}</td>
+                {% endfor %}
+                <td class="small">{{ a.last_seen | almaty }}</td>
+                <td class="text-end">
+                    {% if not a.revoked %}
+                    <form method="post" action="/agents/{{ a.id }}/revoke" onsubmit="return confirm('Отозвать токен агента?')">
+                        <button class="btn btn-sm btn-outline-light" title="Отозвать токен"><i class="fa fa-user-slash"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-secondary py-4">{{ t('Агентов пока нет. Добавьте первое устройство.') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

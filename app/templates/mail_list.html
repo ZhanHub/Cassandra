@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Почта – {{ folder_title }} – Phantom{% endblock %}
+{% block title %}Почта – {{ folder_title }} – Cassandra{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -54,7 +54,7 @@
                             </td>
                             <td class="small">
                                 <form method="post" action="/mail/accounts/{{ a.id }}/delete"
-                                      onsubmit="return confirm('Отключить этот ящик? Пароль приложения будет удалён из Phantom.');">
+                                      onsubmit="return confirm('Отключить этот ящик? Пароль приложения будет удалён из Cassandra.');">
                                     <button class="btn btn-sm btn-outline-light">Отключить</button>
                                 </form>
                             </td>
@@ -89,9 +89,9 @@
                 </div>
             </form>
             <div class="text-secondary small mt-2">
-                Только чтение: Phantom не удаляет, не перемещает и не помечает письма прочитанными. Нужен <b>пароль приложения</b>,
+                Только чтение: Cassandra не удаляет, не перемещает и не помечает письма прочитанными. Нужен <b>пароль приложения</b>,
                 а не обычный пароль (Gmail: аккаунт Google → Безопасность → Пароли приложений). Пароль хранится только на этом компьютере.
-                Для такого ящика «Карантин» означает пометку и тревогу в Phantom — письмо в самом ящике остаётся.
+                Для такого ящика «Карантин» означает пометку и тревогу в Cassandra — письмо в самом ящике остаётся.
             </div>
         </details>
     </div>
@@ -100,7 +100,7 @@
 <div class="d-flex justify-content-end mb-2">
     <form method="post" action="/mail/rescan" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='<i class=&quot;fa fa-spinner fa-spin me-1&quot;></i>Проверяю…';">
         <input type="hidden" name="folder" value="{{ folder }}">
-        <button class="btn btn-sm btn-outline-light" title="Проверить все сохранённые письма текущей версией Phantom (после обновления правил или модели)">
+        <button class="btn btn-sm btn-outline-light" title="Проверить все сохранённые письма текущей версией Cassandra (после обновления правил или модели)">
             <i class="fa fa-arrows-rotate me-1"></i>Перепроверить все письма
         </button>
     </form>

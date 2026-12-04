@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Правила обнаружения – Phantom{% endblock %}
+{% block title %}Правила обнаружения – Cassandra{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Правила обнаружения</h2>
-<p class="text-secondary mb-4">
-    Правила и корреляция — логика обнаружения.
-</p>
+<div class="page-head">
+    <div>
+        <h2>{{ t('Правила обнаружения') }}</h2>
+        <p>{{ t('По этим правилам Cassandra узнаёт атаки. Каждое привязано к технике MITRE ATT&CK.') }}</p>
+    </div>
+</div>
 
 <div class="card card-soc">
     <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
-        <span>Список правил</span>
+        <span>{{ t('Список правил') }}</span>
         <span class="text-secondary small">Всего: {{ rules|length }}</span>
     </div>
 
@@ -20,10 +22,10 @@
                 <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Название</th>
-                    <th>Тип</th>
-                    <th>Важность</th>
-                    <th>Создано</th>
+                    <th>{{ t('Название') }}</th>
+                    <th>{{ t('Тип') }}</th>
+                    <th>{{ t('Важность') }}</th>
+                    <th>{{ t('Создано') }}</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -46,13 +48,13 @@
                             </td>
                             <td>{{ r.created_at }}</td>
                             <td class="text-end">
-                                <a href="/rules/{{ r.id }}" class="btn btn-sm btn-outline-light">Подробнее</a>
+                                <a href="/rules/{{ r.id }}" class="btn btn-sm btn-outline-light">{{ t('Подробнее') }}</a>
                             </td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Правил нет.</td>
+                        <td colspan="6" class="text-center text-secondary py-4">{{ t('Правил нет.') }}</td>
                     </tr>
                 {% endif %}
                 </tbody>

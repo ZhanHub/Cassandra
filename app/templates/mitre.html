@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}MITRE ATT&CK – Cassandra{% endblock %}
+{% block extra_head %}
+<style>
+    .mitre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); gap: 8px; }
+    .mitre-col { min-width: 0; }
+    .mitre-col > .fw-semibold { font-size: 0.8rem; line-height: 1.25; min-height: 2.5em; }
+    .mitre-col > .small.text-secondary { font-size: 0.7rem; }
+    .mitre-cell { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; margin-bottom: 6px; color: var(--text); }
+    .mitre-cell:hover { border-color: var(--accent); }
+    .mitre-cell .fw-semibold { font-size: 0.74rem; line-height: 1.3; }
+    .mitre-cell .small { font-size: 0.68rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>{{ t('Покрытие MITRE ATT&CK') }}</h2>
+        <p>{{ t('Какие техники реальных атакующих ловят включённые правила. Число на карточке показывает, сколько тревог уже было.') }}</p>
+    </div>
+</div>
+<div class="mitre-grid">
+    {% for column in matrix %}
+    <div class="mitre-col">
+        <div class="fw-semibold mb-1">{{ column.label }}</div>
+        <div class="small text-secondary mb-2">{{ column.tactic }}</div>
+        {% for cell in column.cells %}
+        <a href="{{ cell.technique.url }}" target="_blank" rel="noopener noreferrer" class="mitre-cell" title="{{ cell.rules | join(', ') }}">
+            <div class="small text-secondary">{{ cell.technique.id }}</div>
+            <div class="small fw-semibold">{{ cell.technique.name }}</div>
+            <div class="small mt-1">{% if cell.alerts %}<span class="badge badge-sev-high">{{ cell.alerts }} тревог</span>{% else %}<span class="badge bg-secondary">{{ t('покрыто') }}</span>{% endif %}</div>
+        </a>
+        {% else %}
+        <div class="small text-secondary fst-italic">{{ t('не покрыто') }}</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

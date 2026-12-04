@@ -1,18 +1,25 @@
 {% extends "base.html" %}
 {% from 'partials/pagination.html' import pager %}
 
-{% block title %}События – Phantom{% endblock %}
+{% block title %}События – Cassandra{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">События</h2>
-<p class="text-secondary mb-4">
-    События, поступающие от агентов Phantom и системных логов.
-</p>
+<div class="page-head">
+    <div>
+        <h2>{{ t('События') }}</h2>
+        <p>{{ t('Всё, что присылают агенты и импорт: входы, соединения, системные журналы. Лента обновляется сама.') }}</p>
+    </div>
+</div>
 
 <div class="card card-soc">
     <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
-        <span>Список событий</span>
-        <span class="text-secondary small">Стр. {{ page }} из {{ pages }}</span>
+        <span>{{ t('Список событий') }}</span>
+        <span class="d-flex align-items-center gap-3">
+            {% if page == 1 %}
+            <span class="live">Live</span>
+            {% endif %}
+            <span class="text-secondary small">{{ page }} / {{ pages }}</span>
+        </span>
     </div>
 
     <div class="card-body p-0">
@@ -21,48 +28,41 @@
                 <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Время</th>
-                    <th>Источник</th>
-                    <th>Хост</th>
-                    <th>Пользователь</th>
-                    <th>IP-адреса</th>
-                    <th>Тип события</th>
-                    <th>Важность</th>
-                    <th></th>
+                    <th>{{ t('Время') }}</th>
+                    <th>{{ t('Источник') }}</th>
+                    <th>{{ t('Хост') }}</th>
+                    <th>{{ t('Пользователь') }}</th>
+                    <th>{{ t('IP-адреса') }}</th>
+                    <th>{{ t('Тип события') }}</th>
+                    <th>{{ t('Важность') }}</th>
                 </tr>
                 </thead>
 
                 <tbody>
                 {% if events %}
                     {% for e in events %}
-                        <tr>
-                            <td>{{ e.id }}</td>
-                            <td class="small">{{ e.timestamp }}</td>
+                        <tr data-eid="{{ e.id }}" onclick="location.href='/events/{{ e.id }}'" style="cursor:pointer">
+                            <td class="text-secondary">{{ e.id }}</td>
+                            <td class="text-secondary text-nowrap">{{ e.timestamp | almaty }}</td>
                             <td>{{ e.source }}</td>
-                            <td>{{ e.host }}</td>
-                            <td>{{ e.user }}</td>
-                            <td class="small">
-                                <div><strong>SRC:</strong> {{ e.src_ip }}</div>
-                                <div><strong>DST:</strong> {{ e.dst_ip }}</div>
-                            </td>
+                            <td>{{ e.host or '—' }}</td>
+                            <td>{{ e.user or '—' }}</td>
+                            <td class="text-nowrap"><code>{{ e.src_ip or '—' }}</code>{% if e.dst_ip %} <span class="text-secondary">→</span> <code>{{ e.dst_ip }}</code>{% endif %}</td>
                             <td><span class="fw-semibold">{{ e.event_type }}</span></td>
                             <td>
                                 {% if e.severity >= 7 %}
-                                    <span class="badge badge-sev-high">Крит. ({{ e.severity }})</span>
+                                    <span class="badge badge-sev-high">{{ t('Крит.') }} {{ e.severity }}</span>
                                 {% elif e.severity >= 4 %}
-                                    <span class="badge badge-sev-med">Средн. ({{ e.severity }})</span>
+                                    <span class="badge badge-sev-med">{{ t('Средн.') }} {{ e.severity }}</span>
                                 {% else %}
-                                    <span class="badge badge-sev-low">Низк. ({{ e.severity }})</span>
+                                    <span class="badge badge-sev-low">{{ t('Низк.') }} {{ e.severity }}</span>
                                 {% endif %}
-                            </td>
-                            <td class="text-end">
-                                <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-light">Подробнее</a>
                             </td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="9" class="text-center text-secondary py-4">Событий пока нет.</td>
+                        <td colspan="8" class="text-center text-secondary py-4">{{ t('Событий пока нет.') }}</td>
                     </tr>
                 {% endif %}
                 </tbody>
@@ -93,16 +93,17 @@
                 row.dataset.eid = e.id;
                 const isNew = oldIds.length && !oldIds.includes(e.id);
                 row.innerHTML = `
-                    <td>${e.id}</td>
-                    <td class="small">${e.timestamp}</td>
-                    <td>${e.source}</td>
-                    <td>${e.host}</td>
-                    <td>${e.user}</td>
-                    <td class="small"><div><strong>SRC:</strong> ${e.src_ip}</div><div><strong>DST:</strong> ${e.dst_ip}</div></td>
-                    <td><span class="fw-semibold">${e.event_type}</span></td>
-                    <td>${getSeverityBadge(e.severity)}</td>
-                    <td class="text-end"><a href="/events/${e.id}" class="btn btn-sm btn-outline-light">Подробнее</a></td>
+                    <td class="text-secondary">${esc(e.id)}</td>
+                    <td class="text-secondary text-nowrap">${esc(e.timestamp)}</td>
+                    <td>${esc(e.source)}</td>
+                    <td>${esc(e.host || "—")}</td>
+                    <td>${esc(e.user || "—")}</td>
+                    <td class="text-nowrap"><code>${esc(e.src_ip || "—")}</code>${e.dst_ip ? ` <span class="text-secondary">→</span> <code>${esc(e.dst_ip)}</code>` : ""}</td>
+                    <td><span class="fw-semibold">${esc(e.event_type)}</span></td>
+                    <td>${getSeverityBadge(Number(e.severity) || 1)}</td>
                 `;
+                row.style.cursor = "pointer";
+                row.addEventListener("click", () => { location.href = `/events/${encodeURIComponent(e.id)}`; });
                 if (isNew) row.classList.add("highlight-row");
                 tbody.appendChild(row);
             });
@@ -111,13 +112,19 @@
         }
     }
 
-    function getSeverityBadge(sev) {
-        if (sev >= 7) return `<span class="badge badge-sev-high">Крит. (${sev})</span>`;
-        if (sev >= 4) return `<span class="badge badge-sev-med">Средн. (${sev})</span>`;
-        return `<span class="badge badge-sev-low">Низк. (${sev})</span>`;
+    function esc(value) {
+        const div = document.createElement("div");
+        div.textContent = value == null ? "" : String(value);
+        return div.innerHTML;
     }
 
-    if (autoRefresh) setInterval(refreshEvents, 20000);
+    function getSeverityBadge(sev) {
+        if (sev >= 7) return `<span class="badge badge-sev-high">{{ t('Крит.') }} ${sev}</span>`;
+        if (sev >= 4) return `<span class="badge badge-sev-med">{{ t('Средн.') }} ${sev}</span>`;
+        return `<span class="badge badge-sev-low">{{ t('Низк.') }} ${sev}</span>`;
+    }
+
+    if (autoRefresh) setInterval(refreshEvents, 4000);
 </script>
 
 <style>

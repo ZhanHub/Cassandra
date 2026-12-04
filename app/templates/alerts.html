@@ -1,85 +1,107 @@
 {% extends "base.html" %}
 {% from 'partials/pagination.html' import pager %}
 
-{% block title %}Тревоги – Phantom{% endblock %}
+{% block title %}{{ t('Тревоги') }} – Cassandra{% endblock %}
+
+{% block extra_head %}
+<style>
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .filters .form-select { width: auto; min-width: 150px; padding-top: 5px; padding-bottom: 5px; font-size: 0.8rem; }
+    .filters .spacer { flex: 1; }
+    .alert-row { cursor: pointer; }
+    .alert-desc { color: var(--muted); max-width: 60ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-footer { background: transparent; border-top: 1px solid var(--line); padding: 10px; }
+</style>
+{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Тревоги</h2>
-<p class="text-secondary mb-4">
-    Тревоги от правил, корреляции и ML-моделей.
-</p>
-
-<div class="card card-soc">
-    <div class="card-header card-soc-header d-flex justify-content-between align-items-center">
-        <span>Список тревог</span>
-        <span class="text-secondary small">Стр. {{ page }} из {{ pages }}</span>
+<div class="page-head">
+    <div>
+        <h2>{{ t('Тревоги') }}</h2>
+        <p>{{ t('Срабатывания правил, корреляций и ML. Повторы по одному источнику склеиваются в одну тревогу.') }}</p>
     </div>
+</div>
 
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-dark-soc table-hover mb-0 align-middle">
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Правило / ML</th>
-                    <th>Описание</th>
-                    <th>Важность</th>
-                    <th>Статус</th>
-                    <th>События</th>
-                    <th>Создано</th>
-                    <th></th>
+<div class="card-soc">
+    <form class="filters" method="get" action="/alerts">
+        <select name="status" class="form-select" onchange="this.form.submit()" aria-label="{{ t('Статус') }}">
+            {% for value, label in [('open', 'Открытые'), ('closed', 'Закрытые'), ('all', 'Все статусы')] %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ t(label) }}</option>
+            {% endfor %}
+        </select>
+        <select name="severity" class="form-select" onchange="this.form.submit()" aria-label="{{ t('Важность') }}">
+            {% for value, label in [('important', 'Важные'), ('high', 'Критические'), ('medium', 'Средние'), ('low', 'Информационные'), ('all', 'Любая важность')] %}
+            <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ t(label) }}</option>
+            {% endfor %}
+        </select>
+        <select name="rule" class="form-select" onchange="this.form.submit()" aria-label="{{ t('Правило') }}">
+            <option value="">{{ t('Все правила') }}</option>
+            {% for name in rules %}
+            <option value="{{ name }}" {% if filters.rule == name %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <span class="spacer"></span>
+        <span class="text-secondary small">{{ t('Найдено') }}: {{ total }}</span>
+        {% if filters.status != 'closed' and total %}
+        <button type="submit" class="btn btn-sm btn-outline-success" formmethod="post" formaction="/alerts/close"
+                onclick="return confirm('{{ t('Закрыть все открытые тревоги по этому фильтру?') }}')">
+            {{ t('Закрыть найденные') }}
+        </button>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>{{ t('Правило') }}</th>
+                <th>{{ t('Описание') }}</th>
+                <th>{{ t('Важность') }}</th>
+                <th>{{ t('Статус') }}</th>
+                <th>{{ t('События') }}</th>
+                <th>{{ t('Создано') }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for a in alerts %}
+                <tr class="alert-row" onclick="if (!event.target.closest('form,a,button')) location.href='/alerts/{{ a.id }}'">
+                    <td class="text-secondary">{{ a.id }}</td>
+                    <td class="fw-semibold text-nowrap">{{ a.rule_name or 'ML' }}
+                        {% for tech in techniques_for(a.rule_name)[:1] %}<code class="ms-1">{{ tech.id }}</code>{% endfor %}
+                    </td>
+                    <td><div class="alert-desc" title="{{ a.description }}">{{ a.description }}</div></td>
+                    <td>
+                        {% if a.severity >= 7 %}<span class="badge badge-sev-high">{{ t('Крит.') }} {{ a.severity }}</span>
+                        {% elif a.severity >= 4 %}<span class="badge badge-sev-med">{{ t('Средн.') }} {{ a.severity }}</span>
+                        {% else %}<span class="badge badge-sev-low">{{ t('Низк.') }} {{ a.severity }}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if a.status == 'open' %}<span class="status-pill-open">{{ t('Открыта') }}</span>
+                        {% else %}<span class="status-pill-closed">{{ t('Закрыта') }}</span>{% endif %}
+                    </td>
+                    <td class="text-secondary">{{ a.events_ids|length if a.events_ids else 0 }}</td>
+                    <td class="text-secondary text-nowrap">{{ a.created_at | almaty_short }}</td>
+                    <td class="text-end">
+                        <form method="post" action="/alerts/{{ a.id }}/toggle" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-light">
+                                {% if a.status == 'open' %}{{ t('Закрыть') }}{% else %}{{ t('Открыть') }}{% endif %}
+                            </button>
+                        </form>
+                    </td>
                 </tr>
-                </thead>
-                <tbody>
-                {% if alerts %}
-                    {% for a in alerts %}
-                        <tr>
-                            <td>{{ a.id }}</td>
-                            <td>
-                                <span class="fw-semibold">{{ a.rule_name or 'ML' }}</span><br>
-                                <span class="text-secondary small">{{ a.ml_label }}</span>
-                            </td>
-                            <td class="small">{{ a.description }}</td>
-                            <td>
-                                {% if a.severity >= 7 %}
-                                    <span class="badge badge-sev-high">Крит. ({{ a.severity }})</span>
-                                {% elif a.severity >= 4 %}
-                                    <span class="badge badge-sev-med">Средн. ({{ a.severity }})</span>
-                                {% else %}
-                                    <span class="badge badge-sev-low">Низк. ({{ a.severity }})</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if a.status == 'open' %}
-                                    <span class="status-pill-open"><i class="fa fa-exclamation-circle me-1"></i> Открыта</span>
-                                {% else %}
-                                    <span class="status-pill-closed"><i class="fa fa-check-circle me-1"></i> Закрыта</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ a.events_ids|length if a.events_ids else 0 }}</td>
-                            <td>{{ a.created_at }}</td>
-                            <td class="text-end">
-                                <a href="/alerts/{{ a.id }}" class="btn btn-sm btn-outline-light me-2">Подробнее</a>
-                                <form method="post" action="/alerts/{{ a.id }}/toggle" class="d-inline">
-                                    <button type="submit" class="btn btn-sm {% if a.status == 'open' %}btn-outline-success{% else %}btn-outline-warning{% endif %}">
-                                        {% if a.status == 'open' %}Закрыть{% else %}Открыть{% endif %}
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                {% else %}
-                    <tr>
-                        <td colspan="8" class="text-center text-secondary py-4">Тревог пока нет.</td>
-                    </tr>
-                {% endif %}
-                </tbody>
-            </table>
-        </div>
+            {% else %}
+                <tr><td colspan="8" class="text-center text-secondary py-4">{{ t('По этому фильтру тревог нет.') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
 
+    {% if pages > 1 %}
     <div class="card-footer d-flex justify-content-center">
-        {{ pager(page, pages, '/alerts') }}
+        {{ pager(page, pages, '/alerts', query) }}
     </div>
+    {% endif %}
 </div>
 {% endblock %}
